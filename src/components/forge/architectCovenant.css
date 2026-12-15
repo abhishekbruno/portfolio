@@ -1,0 +1,1025 @@
+/* ==========================================================================
+   CHAPTER 02 — THE ARCHITECT'S PRIVATE STUDY
+   Scoped strictly to .op-study-*, .op-ch2-*, and .art-covenant-* so Chapters
+   01, 03, 04 and all other portfolio sections remain untouched.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PRIVATE ARCHITECTURAL STUDY ROOM & BLACK MARBLE + WALNUT WRITING DESK
+   -------------------------------------------------------------------------- */
+.op-study-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 46% 52% at 67% 34%, rgba(62, 46, 34, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 48% at 14% 48%, rgba(114, 18, 32, 0.12) 0%, transparent 74%),
+    linear-gradient(125deg, #07080c 0%, #0d0e13 48%, #06070a 100%);
+}
+
+/* Remove inherited gridlines for Chapter 02 so study walls stay architectural */
+.op-study-room::before {
+  opacity: 0.055;
+}
+
+.op-study-wall,
+.op-study-midplane,
+.op-study-foreground {
+  position: absolute;
+  inset: -2% -3%;
+  pointer-events: none;
+}
+
+/* Layer 1: Dark oiled walnut wall bays, understated brass trim & distant alcove sconce */
+.op-study-cornice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 11%;
+  background: linear-gradient(180deg, rgba(2, 3, 5, 0.88) 0%, rgba(10, 9, 12, 0.35) 75%, transparent 100%);
+  border-bottom: 1px solid rgba(182, 146, 102, 0.08);
+}
+
+.op-study-panel {
+  position: absolute;
+  top: 11%;
+  bottom: 42%;
+  border: 1px solid rgba(182, 146, 102, 0.055);
+  box-shadow:
+    inset 0 18px 36px rgba(0, 0, 0, 0.65),
+    inset 0 -16px 32px rgba(0, 0, 0, 0.55);
+}
+
+.op-study-panel--left {
+  left: 3%;
+  width: 31%;
+  background: linear-gradient(180deg, rgba(13, 12, 16, 0.72) 0%, rgba(8, 9, 12, 0.9) 100%);
+}
+
+.op-study-panel--center {
+  left: 37%;
+  width: 31%;
+  background: linear-gradient(180deg, rgba(16, 14, 18, 0.56) 0%, rgba(9, 10, 14, 0.84) 100%);
+}
+
+.op-study-panel--right {
+  left: 71%;
+  width: 26%;
+  background: linear-gradient(180deg, rgba(14, 13, 17, 0.66) 0%, rgba(8, 9, 12, 0.9) 100%);
+}
+
+.op-study-brass-inlay {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  top: 12.2%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(194, 157, 108, 0.14) 22%,
+    rgba(194, 157, 108, 0.24) 64%,
+    transparent 98%
+  );
+}
+
+/* Restrained architectural crimson sconce wash from rear-left gallery recess */
+.op-study-alcove-crimson {
+  position: absolute;
+  left: 26%;
+  top: 14%;
+  width: 34%;
+  height: 52%;
+  background: radial-gradient(
+    ellipse 58% 58% at 44% 48%,
+    rgba(168, 24, 42, 0.13) 0%,
+    rgba(104, 14, 24, 0.045) 48%,
+    transparent 76%
+  );
+  animation: studyCrimsonWash 11.5s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+/* Layer 2: Upper-left-front warm architectural tungsten fall + physical study desk */
+.op-study-tungsten-beam {
+  position: absolute;
+  left: 34%;
+  top: 4%;
+  width: 58%;
+  height: 74%;
+  background: radial-gradient(
+    ellipse 56% 52% at 54% 38%,
+    rgba(226, 178, 114, 0.095) 0%,
+    rgba(154, 114, 68, 0.032) 48%,
+    transparent 78%
+  );
+  animation: studyTungstenBreathe 12.4s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+/* Continuous black veined marble & dark smoked walnut executive writing desk */
+.op-study-desk {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -2%;
+  height: 50%;
+  pointer-events: none;
+}
+
+.op-study-desk-marble {
+  position: absolute;
+  inset: 0;
+  /* Soft penumbra recession into far architectural wall — avoids flat CSS hairline */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.96) 30%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.96) 30%, #000 100%);
+  background:
+    radial-gradient(ellipse 56% 68% at 66% 36%, rgba(30, 27, 29, 0.88) 0%, rgba(16, 16, 20, 0.72) 52%, rgba(9, 10, 14, 0.96) 100%),
+    linear-gradient(122deg, transparent 22%, rgba(212, 198, 176, 0.022) 23.2%, transparent 25%, transparent 57%, rgba(194, 174, 146, 0.018) 58%, transparent 60.5%),
+    linear-gradient(156deg, transparent 36%, rgba(255, 255, 255, 0.012) 36.8%, transparent 38.4%);
+}
+
+.op-study-desk-apron {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgba(64, 42, 28, 0.24) 24%,
+    rgba(138, 104, 70, 0.16) 64%,
+    rgba(58, 40, 28, 0.18) 84%,
+    transparent 96%
+  );
+  filter: blur(2px);
+}
+
+.op-study-desk-tungsten-pool {
+  position: absolute;
+  left: 42%;
+  top: 14%;
+  width: 48%;
+  height: 62%;
+  background: radial-gradient(
+    ellipse 62% 54% at 54% 48%,
+    rgba(216, 166, 104, 0.085) 0%,
+    rgba(130, 88, 46, 0.028) 52%,
+    transparent 78%
+  );
+}
+
+.op-study-desk-crimson-catch {
+  position: absolute;
+  left: 39%;
+  top: 22%;
+  width: 22%;
+  height: 44%;
+  background: radial-gradient(
+    ellipse 55% 58% at 48% 48%,
+    rgba(176, 24, 44, 0.095) 0%,
+    rgba(110, 14, 26, 0.03) 50%,
+    transparent 78%
+  );
+}
+
+/* Layer 3: Quiet left readability vignette & sparse ambient light dust */
+.op-study-foreground {
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(6, 7, 10, 0.56) 0%, rgba(6, 7, 10, 0.24) 36%, transparent 62%),
+    radial-gradient(ellipse 84% 88% at 58% 46%, transparent 48%, rgba(4, 5, 8, 0.58) 100%);
+}
+
+.op-study-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.op-study-mote {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(238, 214, 178, 0.52);
+  box-shadow: 0 0 4px rgba(212, 166, 106, 0.28);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.op-study-mote--1 { left: 48%; top: 20%; animation: studyDustA 12.6s ease-in-out infinite; }
+.op-study-mote--2 { left: 66%; top: 16%; animation: studyDustB 14.2s ease-in-out infinite 1.8s; }
+.op-study-mote--3 { left: 56%; top: 34%; animation: studyDustA 11.4s ease-in-out infinite 3.4s; }
+.op-study-mote--4 { left: 78%; top: 28%; animation: studyDustB 13.1s ease-in-out infinite 0.9s; }
+.op-study-mote--5 { left: 61%; top: 44%; width: 1.5px; height: 1.5px; animation: studyDustA 10.8s ease-in-out infinite 4.5s; }
+
+/* --------------------------------------------------------------------------
+   2. THREE-REGION EDITORIAL COMPOSITION (LEFT MANIFESTO / RIGHT FOLIO / ARCHIVAL INSTRUMENT)
+   -------------------------------------------------------------------------- */
+.op-h-scene[data-stage-index="1"] > div {
+  max-width: 1380px;
+}
+
+.op-ch2-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: clamp(0.85rem, 2vh, 1.45rem);
+}
+
+.op-ch2-editorial-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.35rem;
+  align-items: center;
+}
+
+.op-ch2-manifesto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.op-ch2-title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(0.95rem, 1.75vw, 1.65rem);
+  width: 100%;
+  margin-bottom: 0.78rem;
+}
+
+.op-ch2-num-slot .op-chronicle-wrap {
+  width: clamp(78px, 7.4vw, 122px);
+}
+
+.op-ch2-heading-wrap {
+  min-width: 0;
+  flex: 1 1 0%;
+  padding-bottom: 0.15rem;
+}
+
+.op-ch2-heading-wrap .op-phase-meta {
+  display: block;
+  margin-bottom: 0.36rem;
+  font-size: clamp(0.6875rem, 0.76vw, 0.8125rem);
+  letter-spacing: 0.18em;
+  color: #c2a27a;
+}
+
+.op-ch2-heading-wrap .op-phase-title {
+  font-size: clamp(1.85rem, 2.85vw, 3.45rem);
+  line-height: 0.96;
+  letter-spacing: 0.025em;
+  max-width: 13ch;
+}
+
+.op-ch2-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 23rem;
+  margin: 0.12rem 0 0.82rem;
+}
+
+.op-ch2-divider-tick {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid #c9a776;
+  background: rgba(184, 41, 61, 0.65);
+  flex-shrink: 0;
+}
+
+.op-ch2-divider-line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #b8293d 0%, rgba(196, 162, 114, 0.55) 55%, transparent 100%);
+}
+
+.op-ch2-manifesto .op-manuscript-block {
+  max-width: 100%;
+}
+
+.op-ch2-manifesto .op-manuscript-lead {
+  font-size: clamp(1.125rem, 1.38vw, 1.56rem);
+  line-height: 1.24;
+  border-left-color: #a9233a;
+}
+
+.op-ch2-manifesto .op-manuscript-rule {
+  margin: 0.58rem 0;
+}
+
+.op-ch2-manifesto .op-manuscript-body {
+  font-size: clamp(0.9375rem, 0.98vw, 1.05rem);
+  line-height: 1.6;
+  max-width: 47ch;
+}
+
+.op-ch2-inspect-cta {
+  margin-top: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 38px;
+  padding: 0.46rem 1.05rem;
+  border: 1px solid rgba(196, 162, 114, 0.42);
+  border-left: 2px solid #b8293d;
+  background: linear-gradient(180deg, rgba(20, 15, 17, 0.88) 0%, rgba(11, 11, 14, 0.94) 100%);
+  color: #efe5dc;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.op-ch2-inspect-cta:hover,
+.op-ch2-inspect-cta:focus-visible,
+.op-ch2-inspect-cta.is-inspecting {
+  border-color: #df2238;
+  background: linear-gradient(180deg, rgba(38, 16, 22, 0.94) 0%, rgba(15, 11, 14, 0.96) 100%);
+  box-shadow: 0 4px 20px -8px rgba(184, 41, 61, 0.55);
+  outline: none;
+}
+
+.op-ch2-cta-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c9a776;
+  transition: background-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.op-ch2-inspect-cta.is-inspecting .op-ch2-cta-pip {
+  background: #df2238;
+  box-shadow: 0 0 8px rgba(223, 34, 56, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   3. RIGHT STAGE — ARCHITECTURAL FOLIO GROUNDED DIRECTLY ON THE STUDY DESK
+   -------------------------------------------------------------------------- */
+.art-covenant-root {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+}
+
+.art-covenant-desk {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.15rem, 0.6vh, 0.55rem) 0;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.art-covenant-local-light {
+  position: absolute;
+  inset: -6% -4% -8%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Soft desk bounce aligned strictly underneath the leather base */
+.art-covenant-desk-surface-pool {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2%;
+  height: 36%;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 62%,
+    rgba(202, 152, 94, 0.085) 0%,
+    rgba(118, 80, 46, 0.03) 50%,
+    transparent 80%
+  );
+}
+
+.art-covenant-desk-spine-bounce {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  width: 34%;
+  height: 48%;
+  background: radial-gradient(
+    ellipse 52% 48% at 38% 58%,
+    rgba(182, 26, 46, 0.14) 0%,
+    rgba(116, 16, 28, 0.04) 48%,
+    transparent 76%
+  );
+}
+
+.art-covenant-frame {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 790px);
+  max-height: min(46vh, 410px);
+  aspect-ratio: 1024 / 512;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-covenant-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.covenant-hotspot {
+  cursor: pointer;
+  outline: none;
+}
+
+.covenant-hotspot-fill {
+  transition: fill-opacity 0.26s ease;
+}
+
+.covenant-hotspot-brackets {
+  transition: stroke-opacity 0.26s ease, stroke 0.26s ease;
+}
+
+.covenant-arrow-trace {
+  transition: stroke-opacity 0.3s ease;
+}
+
+.covenant-spine-crimson {
+  animation: covenantSpineBreathe 9.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.covenant-metal-glaze {
+  animation: covenantMetalWarmth 8.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.covenant-wax-pulse {
+  animation: acWaxSheen 7.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.covenant-brass-pulse {
+  animation: acBrassCatch 9.2s ease-in-out infinite 1.4s;
+  will-change: opacity;
+}
+
+.covenant-inspect-sweep {
+  animation: acContractSweep 2.1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.art-covenant-hover-pill {
+  position: absolute;
+  bottom: -0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  padding: 0.2rem 0.68rem;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: rgba(9, 10, 14, 0.94);
+  color: #e6d5bf;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Genuine Optical Magnifier Plate Anchored Cleanly on Cover Study Inspection */
+.art-covenant-optical-plate {
+  position: absolute;
+  left: clamp(0.25rem, 1.5%, 1rem);
+  bottom: clamp(0.15rem, 2%, 0.75rem);
+  z-index: 8;
+  width: clamp(238px, 34%, 306px);
+  border: 1px solid rgba(196, 162, 114, 0.45);
+  border-top: 2px solid #c92e45;
+  background: linear-gradient(180deg, rgba(14, 13, 16, 0.96) 0%, rgba(9, 10, 14, 0.98) 100%);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.88);
+  padding: 0.48rem 0.55rem 0.52rem;
+}
+
+.art-covenant-optical-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.34rem;
+}
+
+.art-covenant-optical-tag {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d6b68b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.art-covenant-optical-close {
+  border: 1px solid rgba(196, 162, 114, 0.28);
+  background: rgba(24, 18, 20, 0.9);
+  color: #e6d5bf;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  padding: 0.12rem 0.4rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.art-covenant-optical-close:hover,
+.art-covenant-optical-close:focus-visible {
+  border-color: #df2238;
+  color: #ffffff;
+  outline: none;
+}
+
+.art-covenant-optical-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 212 / 142;
+  background: #0b0a0c;
+  border: 1px solid rgba(196, 162, 114, 0.22);
+  overflow: hidden;
+}
+
+.art-covenant-optical-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.art-covenant-optical-crosshair {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(212, 174, 118, 0.18);
+  pointer-events: none;
+}
+
+.art-covenant-optical-footer {
+  margin-top: 0.38rem;
+}
+
+.art-covenant-optical-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.art-covenant-optical-stop {
+  border: 0;
+  border-bottom: 1px solid rgba(181, 155, 125, 0.22);
+  background: transparent;
+  color: #9e9691;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.28rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.art-covenant-optical-stop:hover,
+.art-covenant-optical-stop:focus-visible {
+  color: #f3eae2;
+  outline: none;
+}
+
+.art-covenant-optical-stop.is-active {
+  color: #f4d6aa;
+  border-bottom-color: #df2238;
+}
+
+/* --------------------------------------------------------------------------
+   4. REGION C — ENGRAVED ARCHIVAL INSTRUMENT LEDGER & UNIFIED STUDY PLINTH
+   -------------------------------------------------------------------------- */
+.op-ch2-ledger {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(194, 160, 114, 0.26);
+  background: linear-gradient(180deg, rgba(11, 11, 15, 0.72) 0%, rgba(7, 8, 11, 0.88) 100%);
+  padding-top: 0.35rem;
+}
+
+.op-ch2-ledger-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  border-bottom: 1px solid rgba(181, 155, 125, 0.14);
+}
+
+.op-ch2-ledger-stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.42rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #9b9592;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.op-ch2-ledger-stop + .op-ch2-ledger-stop::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(194, 160, 114, 0.28), transparent);
+}
+
+.op-ch2-ledger-stop:hover,
+.op-ch2-ledger-stop:focus-visible {
+  color: #f3eae2;
+  background: rgba(25, 19, 21, 0.44);
+  outline: none;
+}
+
+.op-ch2-ledger-stop.is-selected {
+  color: #f7efe7;
+  border-bottom-color: #df2238;
+  background: linear-gradient(180deg, rgba(36, 16, 22, 0.38) 0%, rgba(16, 13, 17, 0.24) 100%);
+}
+
+.op-ch2-ledger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.op-ch2-ledger-roman {
+  color: #c9a776;
+  font-family: var(--font-forge-serif), Georgia, serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+}
+
+.op-ch2-ledger-stop.is-selected .op-ch2-ledger-roman {
+  color: #df2238;
+}
+
+.op-ch2-ledger-role {
+  font-size: 0.625rem;
+  letter-spacing: 0.11em;
+  color: #777373;
+  white-space: nowrap;
+}
+
+.op-ch2-ledger-stop.is-selected .op-ch2-ledger-role {
+  color: #b79c7b;
+}
+
+/* Integrated Dual-Plinth Readout + Unreal Codex Bridge Specification */
+.op-ch2-plinth-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  padding: 0.58rem 0.85rem 0.62rem;
+  align-items: stretch;
+}
+
+.op-ch2-clause-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 2px solid #b52a3f;
+  padding-left: 0.85rem;
+}
+
+.op-ch2-clause-meta {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfa176;
+  margin-bottom: 0.18rem;
+}
+
+.op-ch2-clause-body {
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: clamp(0.875rem, 0.95vw, 0.98rem);
+  line-height: 1.54;
+  color: #d6ccc8;
+  margin: 0;
+}
+
+.op-ch2-spec-slot {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: stretch;
+}
+
+.op-ch2-project-spec {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(194, 160, 114, 0.24);
+  padding: 0.15rem 0.2rem 0.15rem 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE DESKTOP, SHORT-LAPTOP & MOBILE BREAKPOINTS
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .op-h-scene[data-stage-index="1"] {
+    padding-block: clamp(0.6rem, 1.6vh, 1.35rem);
+  }
+
+  .op-ch2-editorial-grid {
+    grid-template-columns: minmax(0, 0.39fr) minmax(0, 0.61fr);
+    column-gap: clamp(1.85rem, 3.3vw, 3.35rem);
+    align-items: center;
+  }
+
+  .op-ch2-plinth-row {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 1.15rem;
+  }
+}
+
+/* Compact 768p Laptop Adaptation (e.g. 1366x768) */
+@media (min-width: 1024px) and (max-height: 840px) {
+  .op-h-runway.is-pinned .op-h-sticky {
+    padding-top: 4.1rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .op-ch2-layout {
+    gap: 0.68rem;
+  }
+
+  .op-ch2-num-slot .op-chronicle-wrap {
+    width: clamp(72px, 6.6vw, 102px);
+  }
+
+  .op-ch2-heading-wrap .op-phase-title {
+    font-size: clamp(1.75rem, 2.5vw, 2.75rem);
+  }
+
+  .op-ch2-title-row {
+    margin-bottom: 0.5rem;
+  }
+
+  .op-ch2-divider {
+    margin: 0.1rem 0 0.5rem;
+  }
+
+  .op-ch2-manifesto .op-manuscript-lead {
+    font-size: clamp(1.0625rem, 1.2vw, 1.32rem);
+  }
+
+  .op-ch2-manifesto .op-manuscript-rule {
+    margin: 0.4rem 0;
+  }
+
+  .op-ch2-manifesto .op-manuscript-body {
+    font-size: 0.9375rem;
+    line-height: 1.48;
+  }
+
+  .op-ch2-inspect-cta {
+    margin-top: 0.6rem;
+    min-height: 34px;
+    padding: 0.36rem 0.9rem;
+  }
+
+  .art-covenant-frame {
+    max-height: min(42vh, 345px);
+  }
+
+  .art-covenant-optical-plate {
+    width: clamp(220px, 31%, 268px);
+    padding: 0.38rem 0.46rem 0.42rem;
+  }
+
+  .op-ch2-ledger-stop {
+    min-height: 36px;
+    padding: 0.32rem 0.72rem;
+  }
+
+  .op-ch2-plinth-row {
+    padding: 0.44rem 0.72rem 0.48rem;
+  }
+
+  /* Upward drawer expansion keeps spec drawer fully unclipped at 768p height */
+  .op-ch2-project-spec .op-spec-drawer-body {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: calc(100% + 6px);
+    z-index: 30;
+    margin-top: 0;
+    padding: 0.8rem 1rem;
+    background: rgba(9, 10, 14, 0.97);
+    border: 1px solid rgba(196, 30, 55, 0.45);
+    border-left: 2px solid #df2238;
+    box-shadow: 0 -16px 38px rgba(0, 0, 0, 0.85);
+  }
+}
+
+@media (max-width: 1023px) {
+  .art-covenant-frame {
+    width: min(94vw, 660px);
+    max-height: none;
+  }
+
+  .op-ch2-ledger-role {
+    display: none;
+  }
+
+  .op-ch2-project-spec {
+    border-left: 2px solid rgba(194, 160, 114, 0.32);
+    padding: 0.5rem 0 0 0.85rem;
+  }
+
+  .op-study-desk {
+    height: 44%;
+  }
+}
+
+/* Mobile Layout (e.g. 390x844) */
+@media (max-width: 639px) {
+  .op-ch2-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .op-ch2-num-slot .op-chronicle-wrap {
+    width: 82px;
+  }
+
+  .op-ch2-heading-wrap .op-phase-title {
+    font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+  }
+
+  .op-ch2-ledger-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .op-ch2-ledger-stop + .op-ch2-ledger-stop::before {
+    display: none;
+  }
+
+  .op-ch2-ledger-stop {
+    min-height: 36px;
+    border-bottom: 1px solid rgba(181, 155, 125, 0.14);
+  }
+
+  .op-ch2-ledger-stop.is-selected {
+    border-bottom: 2px solid #df2238;
+  }
+
+  .op-ch2-plinth-row {
+    padding: 0.55rem 0.6rem;
+    gap: 0.65rem;
+  }
+
+  .art-covenant-frame {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .art-covenant-hover-pill {
+    display: none;
+  }
+
+  .art-covenant-optical-plate {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 0.55rem;
+  }
+
+  .art-covenant-frame {
+    flex-direction: column;
+    aspect-ratio: auto;
+  }
+
+  .art-covenant-svg {
+    aspect-ratio: 1024 / 512;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. RESTRAINED ARCHITECTURAL AMBIENT KEYFRAMES & REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@keyframes studyTungstenBreathe {
+  0% { opacity: 0.8; transform: translate3d(-0.8%, -0.5%, 0); }
+  100% { opacity: 1; transform: translate3d(0.8%, 0.5%, 0); }
+}
+
+@keyframes studyCrimsonWash {
+  0% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+
+@keyframes covenantSpineBreathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.88; }
+}
+
+@keyframes covenantMetalWarmth {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes acWaxSheen {
+  0%, 40%, 100% { opacity: 0.14; }
+  62% { opacity: 0.52; }
+}
+
+@keyframes acBrassCatch {
+  0%, 35%, 100% { opacity: 0.18; }
+  58% { opacity: 0.64; }
+}
+
+@keyframes acContractSweep {
+  0% { opacity: 0; transform: translateX(-210px); }
+  18% { opacity: 0.9; }
+  82% { opacity: 0.84; }
+  100% { opacity: 0; transform: translateX(710px); }
+}
+
+@keyframes studyDustA {
+  0%, 100% { opacity: 0; transform: translate3d(0, 7px, 0); }
+  30%, 70% { opacity: 0.32; }
+  50% { transform: translate3d(7px, -11px, 0); }
+}
+
+@keyframes studyDustB {
+  0%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  35%, 65% { opacity: 0.28; }
+  50% { transform: translate3d(-8px, 10px, 0); }
+}
+
+.op-chapter-paused .op-study-room *,
+.op-chapter-paused .art-covenant-desk *,
+.art-covenant-desk.is-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-study-room *,
+  .art-covenant-desk *,
+  .covenant-spine-crimson,
+  .covenant-metal-glaze,
+  .covenant-wax-pulse,
+  .covenant-brass-pulse,
+  .covenant-inspect-sweep {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .op-study-dust {
+    display: none;
+  }
+}

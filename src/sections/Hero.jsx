@@ -5,6 +5,8 @@ import { Github, Linkedin } from '../components/ui/Icons';
 import { personalInfo } from '../data/portfolio';
 import CinematicHeroLighting from '../components/hero/CinematicHeroLighting';
 import InteractiveEmblem3D from '../components/hero/InteractiveEmblem3D';
+import EmblemFallback from '../components/hero/EmblemFallback';
+import ErrorBoundary from '../components/ui/ErrorBoundary';
 import { RevealPhase } from '../components/hero/revealPhases';
 
 export default function Hero({
@@ -142,12 +144,14 @@ export default function Hero({
         style={{ y: yEmblemCanvas }}
         className="absolute inset-0 z-10 w-full h-full pointer-events-auto"
       >
-        <InteractiveEmblem3D
-          onReady={onSceneReady}
-          onPhaseChange={onPhaseChange}
-          onComplete={onLoaderComplete}
-          isSkipped={isSkipped}
-        />
+        <ErrorBoundary fallback={<EmblemFallback />} onError={onLoaderComplete}>
+          <InteractiveEmblem3D
+            onReady={onSceneReady}
+            onPhaseChange={onPhaseChange}
+            onComplete={onLoaderComplete}
+            isSkipped={isSkipped}
+          />
+        </ErrorBoundary>
       </motion.div>
 
       {/* ─── FOREGROUND: Cinematic Typography & Controls (Asymmetric Left-Aligned Composition) ─── */}

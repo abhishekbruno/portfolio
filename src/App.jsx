@@ -5,6 +5,7 @@ import CustomCursor from './components/ui/CustomCursor';
 import ScrollProgress from './components/layout/ScrollProgress';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 import { RevealPhase } from './components/hero/revealPhases';
 
 // Critical Above-The-Fold Hero Section
@@ -45,12 +46,16 @@ function App() {
     setIsSkipped(true);
   }, []);
 
-  // Lock scroll during 4.5s cinematic intro camera sequence
+  // Lock scroll during 4.5s cinematic intro camera sequence, with failsafe so page never locks black
   useEffect(() => {
     if (revealPhase !== RevealPhase.HERO_INTERACTIVE) {
       const origOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      const failsafeId = window.setTimeout(() => {
+        setRevealPhase(RevealPhase.HERO_INTERACTIVE);
+      }, 5500);
       return () => {
+        window.clearTimeout(failsafeId);
         document.body.style.overflow = origOverflow;
       };
     }
@@ -97,12 +102,24 @@ function App() {
           onSkip={handleSkip}
         />
         <React.Suspense fallback={<div className="min-h-[200px] bg-[#080808]" />}>
-          <About />
-          <Skills />
-          <Projects />
-          <GithubSection />
-          <Experience />
-          <Contact />
+          <ErrorBoundary fallbackLabel="The Forge section could not be displayed.">
+            <About />
+          </ErrorBoundary>
+          <ErrorBoundary fallbackLabel="Skills section could not be displayed.">
+            <Skills />
+          </ErrorBoundary>
+          <ErrorBoundary fallbackLabel="Projects section could not be displayed.">
+            <Projects />
+          </ErrorBoundary>
+          <ErrorBoundary fallbackLabel="GitHub section could not be displayed.">
+            <GithubSection />
+          </ErrorBoundary>
+          <ErrorBoundary fallbackLabel="Experience section could not be displayed.">
+            <Experience />
+          </ErrorBoundary>
+          <ErrorBoundary fallbackLabel="Contact section could not be displayed.">
+            <Contact />
+          </ErrorBoundary>
         </React.Suspense>
       </main>
 

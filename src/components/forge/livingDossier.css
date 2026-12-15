@@ -1,0 +1,350 @@
+/* ==========================================================================
+   CHAPTER 01 — CINEMATIC THREE-SOURCE LIGHTING & SILHOUETTE BLENDING
+   Surrounds the untouched 819x1024 dossier JPG cleanly without rectangular
+   shadows, artificial red boxes, dark halos, or full-screen blur filters.
+   ========================================================================== */
+
+.art-dossier-root {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #e3d8cf;
+  isolation: isolate;
+}
+
+.art-dossier-desk {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0 0.45rem;
+  background: transparent;
+  overflow: visible;
+  isolation: isolate;
+}
+
+/* Wide unclipped ambient environment — fades softly without box edges */
+.art-dossier-ambient {
+  position: absolute;
+  inset: -14% -16%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.art-dossier-tungsten-cone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 52% 48% at 32% 24%,
+    rgba(232, 186, 128, 0.085) 0%,
+    rgba(176, 132, 86, 0.03) 44%,
+    transparent 74%
+  );
+  animation: ldTungstenDrift 11.2s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.art-dossier-crimson-spill {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 40% 50% at 22% 56%,
+    rgba(182, 26, 44, 0.095) 0%,
+    rgba(116, 16, 28, 0.03) 42%,
+    transparent 72%
+  );
+  animation: ldCrimsonShift 8.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.art-dossier-environment-depth {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 52%,
+    rgba(14, 15, 21, 0.45) 0%,
+    rgba(9, 11, 16, 0.18) 54%,
+    transparent 82%
+  );
+}
+
+/* Sparse atmospheric dust particles passing slowly behind/around the folio */
+.art-dossier-dust {
+  position: absolute;
+  inset: -4% -6%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.art-dossier-mote {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(235, 218, 196, 0.52);
+  box-shadow: 0 0 4px rgba(212, 168, 112, 0.28);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.art-dossier-mote--1 { left: 16%; top: 22%; animation: ldDustA 12.6s ease-in-out infinite; }
+.art-dossier-mote--2 { left: 82%; top: 20%; animation: ldDustB 14.1s ease-in-out infinite 1.7s; }
+.art-dossier-mote--3 { left: 20%; top: 76%; animation: ldDustB 11.2s ease-in-out infinite 3.1s; }
+.art-dossier-mote--4 { left: 78%; top: 72%; animation: ldDustA 11.8s ease-in-out infinite 0.9s; }
+.art-dossier-mote--5 { left: 48%; top: 12%; width: 1.5px; height: 1.5px; animation: ldDustA 10.4s ease-in-out infinite 4.4s; }
+
+/* Exact Aspect-Locked Stage Container (819 x 1024 preserved untouched) */
+.art-dossier-stage-frame {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 490px);
+  max-height: min(56vh, 560px);
+  aspect-ratio: 819 / 1024;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-dossier-overlay-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Interactive Hotspot Corner Reticles (clean photographic readability, no solid colored boxes) */
+.dossier-hotspot-poly {
+  cursor: pointer;
+  outline: none;
+}
+
+.dossier-hotspot-ticks {
+  transition: stroke-opacity 0.28s ease;
+}
+
+.dossier-hotspot-poly:hover .dossier-hotspot-ticks,
+.dossier-hotspot-poly:focus-visible .dossier-hotspot-ticks {
+  stroke-opacity: 0.72;
+}
+
+.dossier-hotspot-poly.is-active .dossier-hotspot-ticks {
+  stroke-opacity: 0.92;
+}
+
+.dossier-map-pin-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.dossier-map-pin-hit:focus-visible circle.dossier-pin-ring {
+  stroke-opacity: 0.95;
+}
+
+/* Draggable Optical Inspection Loupe */
+.dossier-loupe-handle {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.dossier-loupe-handle:active,
+.dossier-loupe-handle.is-dragging {
+  cursor: grabbing;
+}
+
+.dossier-loupe-handle:focus-visible .dossier-loupe-focus {
+  stroke-opacity: 0.9;
+}
+
+/* Controlled Metallic & Lighting Micro-Dynamics */
+.dossier-metal-sheen-anim {
+  animation: ldMetalBreathe 8.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.dossier-crimson-spine-anim {
+  animation: ldSpineGlow 7.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.dossier-silver-rim-anim {
+  animation: ldSilverRim 9.4s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+/* Compact Status & Controls Bar directly beneath dossier */
+.art-dossier-cue-row {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.85rem;
+  margin-top: 0.28rem;
+  padding-inline: 0.25rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.art-dossier-cue-stamp {
+  color: #c18b80;
+}
+
+.art-dossier-cue-stamp span {
+  color: #7e7c7d;
+}
+
+.art-dossier-cue-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.art-dossier-cue-hint {
+  color: #9e9691;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.art-dossier-cue-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c41e37;
+  box-shadow: 0 0 7px rgba(196, 30, 55, 0.8);
+}
+
+.art-dossier-action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(196, 30, 55, 0.42);
+  background: rgba(18, 13, 17, 0.86);
+  color: #e6cbc8;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.art-dossier-action-chip:hover,
+.art-dossier-action-chip:focus-visible {
+  border-color: #df2238;
+  background: rgba(42, 18, 26, 0.94);
+  color: #ffffff;
+  outline: none;
+}
+
+/* Chapter 01 Problem Selection Controls & Technical Explanation Panel */
+.art-dossier-root .art-engraved-controls {
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+  padding: 0.55rem 0 0.5rem;
+}
+
+.art-dossier-root .art-object-inscription {
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+@keyframes ldTungstenDrift {
+  0% { opacity: 0.78; transform: translate3d(-1.2%, -0.8%, 0); }
+  100% { opacity: 1; transform: translate3d(1.2%, 0.6%, 0); }
+}
+
+@keyframes ldCrimsonShift {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
+
+@keyframes ldMetalBreathe {
+  0%, 100% { opacity: 0.46; }
+  50% { opacity: 0.78; }
+}
+
+@keyframes ldSpineGlow {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.92; }
+}
+
+@keyframes ldSilverRim {
+  0% { opacity: 0.54; }
+  100% { opacity: 0.86; }
+}
+
+@keyframes ldDustA {
+  0%, 100% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  30%, 70% { opacity: 0.34; }
+  50% { transform: translate3d(8px, -12px, 0); }
+}
+
+@keyframes ldDustB {
+  0%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  35%, 65% { opacity: 0.28; }
+  50% { transform: translate3d(-9px, 11px, 0); }
+}
+
+/* Pause ambient motion offscreen or in non-active desktop chapters */
+.op-chapter-paused .art-dossier-desk *,
+.art-dossier-desk.is-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 1023px) {
+  .art-dossier-stage-frame {
+    width: min(92vw, 440px);
+    max-height: 550px;
+  }
+
+  .art-dossier-cue-row {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .art-dossier-stage-frame {
+    width: min(92vw, 345px);
+    max-height: 432px;
+  }
+
+  .art-dossier-cue-row {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    gap: 0.3rem 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-dossier-desk *,
+  .art-dossier-tungsten-cone,
+  .art-dossier-crimson-spill,
+  .art-dossier-mote,
+  .dossier-metal-sheen-anim,
+  .dossier-crimson-spine-anim,
+  .dossier-silver-rim-anim {
+    animation: none !important;
+    transition: none !important;
+  }
+}

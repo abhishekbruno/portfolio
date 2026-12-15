@@ -34,7 +34,12 @@ import { RevealPhase } from './revealPhases';
 const HAS_WEBGL = typeof window !== 'undefined' ? (() => {
   try {
     const testCanvas = document.createElement('canvas');
-    return Boolean(testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl'));
+    const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+    if (gl) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -54,6 +59,7 @@ export default function InteractiveEmblem3D({
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+  const [webglFailed, setWebglFailed] = useState(false);
   const [isSequenceComplete, setIsSequenceComplete] = useState(() => reducedMotion || !HAS_WEBGL);
   const [isInteractive, setIsInteractive] = useState(() => reducedMotion || !HAS_WEBGL);
 
@@ -66,12 +72,12 @@ export default function InteractiveEmblem3D({
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || !HAS_WEBGL) {
+    if (reducedMotion || !HAS_WEBGL || webglFailed) {
       onReady?.();
       onPhaseChange?.(RevealPhase.HERO_INTERACTIVE);
       onComplete?.();
     }
-  }, [reducedMotion, onReady, onPhaseChange, onComplete]);
+  }, [reducedMotion, webglFailed, onReady, onPhaseChange, onComplete]);
 
   const handleReset = () => {
     if (controlsRef.current) {
@@ -86,7 +92,7 @@ export default function InteractiveEmblem3D({
   }, [isSkipped]);
 
   useEffect(() => {
-    if (reducedMotion || !HAS_WEBGL) return;
+    if (reducedMotion || !HAS_WEBGL || webglFailed) return;
 
     const currentMount = mountRef.current;
     if (!currentMount) return;
@@ -99,296 +105,324 @@ export default function InteractiveEmblem3D({
     let width = currentMount.clientWidth || window.innerWidth;
     let height = currentMount.clientHeight || window.innerHeight;
 
-    // ─── 1. SCENE, CAMERA & HIGH-PERFORMANCE RENDERER ───
-    const scene = new THREE.Scene();
-    scene.background = null; // Transparent to blend seamlessly with noir background
+    let renderer = null;
+    let studioEnvMap = null;
+    let controls = null;
+    let lighting = null;
+    let scene = null;
 
-    // Camera starts in extreme macro close-up (z=2.70)
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
-    camera.position.set(0, 0, 2.70);
+    try {
+      // ─── 1. SCENE, CAMERA & HIGH-PERFORMANCE RENDERER ───
+      scene = new THREE.Scene();
+      scene.background = null; // Transparent to blend seamlessly with noir background
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-      stencil: false,
-      depth: true
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width >= 1024 ? 1.3 : 1.0));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    currentMount.appendChild(renderer.domElement);
+      // Camera starts in extreme macro close-up (z=2.70)
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
+      camera.position.set(0, 0, 2.70);
 
-    // ─── 2. HIGH-FIDELITY STUDIO ENVIRONMENT MAP ───
-    const studioEnvMap = createStudioEnvironmentMap(renderer);
-    scene.environment = studioEnvMap;
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+        stencil: false,
+        depth: true
+      });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width >= 1024 ? 1.3 : 1.0));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      currentMount.appendChild(renderer.domElement);
 
-    // ─── 3. TRANSFORMATION HIERARCHY (Unified Center Pivot) ───
-    // Scene
-    // └── masterGroup (Fixed hero position & scale — ZERO orbital revolution)
-    //     └── emblemGroup (Centered at (0,0,0), pure X/Y quaternion orientation)
-    const masterGroup = new THREE.Group();
-    scene.add(masterGroup);
+      // ─── 2. HIGH-FIDELITY STUDIO ENVIRONMENT MAP ───
+      studioEnvMap = createStudioEnvironmentMap(renderer);
+      scene.environment = studioEnvMap;
 
-    const emblemGroup = createEmblemGroup({ textureQuality: width >= 1024 ? 'desktop' : 'mobile' });
-    masterGroup.add(emblemGroup);
+      // ─── 3. TRANSFORMATION HIERARCHY (Unified Center Pivot) ───
+      // Scene
+      // └── masterGroup (Fixed hero position & scale — ZERO orbital revolution)
+      //     └── emblemGroup (Centered at (0,0,0), pure X/Y quaternion orientation)
+      const masterGroup = new THREE.Group();
+      scene.add(masterGroup);
 
-    // Initial dramatic macro X/Y angle for Phase 1 & canonical Hero resting angle
-    const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.14, -0.26, 0));
-    const heroStartQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.06, -0.15, 0));
+      const emblemGroup = createEmblemGroup({ textureQuality: width >= 1024 ? 'desktop' : 'mobile' });
+      masterGroup.add(emblemGroup);
 
-    emblemGroup.quaternion.copy(initialQuat);
+      // Initial dramatic macro X/Y angle for Phase 1 & canonical Hero resting angle
+      const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.14, -0.26, 0));
+      const heroStartQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.06, -0.15, 0));
 
-    // ─── 4. CINEMATIC LIGHTING SYSTEM ───
-    const lighting = setupEmblemLighting(scene);
+      emblemGroup.quaternion.copy(initialQuat);
 
-    // Dedicated specular sweep light for Phase 1 (Darkness & moving reflection)
-    const sweepLight = new THREE.SpotLight(0xf2f7ff, 0, 15, Math.PI / 7, 0.5, 1.2);
-    sweepLight.position.set(-2.5, 1.2, 3.4);
-    scene.add(sweepLight);
-    scene.add(sweepLight.target);
+      // ─── 4. CINEMATIC LIGHTING SYSTEM ───
+      lighting = setupEmblemLighting(scene);
 
-    const onPointerEnter = () => lighting.setHover(true);
-    const onPointerLeave = () => lighting.setHover(false);
-    currentMount.addEventListener('pointerenter', onPointerEnter);
-    currentMount.addEventListener('pointerleave', onPointerLeave);
+      // Dedicated specular sweep light for Phase 1 (Darkness & moving reflection)
+      const sweepLight = new THREE.SpotLight(0xf2f7ff, 0, 15, Math.PI / 7, 0.5, 1.2);
+      sweepLight.position.set(-2.5, 1.2, 3.4);
+      scene.add(sweepLight);
+      scene.add(sweepLight.target);
 
-    // ─── 5. INTERACTIVE X/Y CONTROLS (Initially disabled during intro) ───
-    const controls = createEmblemControls(emblemGroup, renderer.domElement);
-    controls.setBaseQuaternion(heroStartQuat);
-    controls.setEnabled(false);
-    controlsRef.current = controls;
+      const onPointerEnter = () => lighting.setHover(true);
+      const onPointerLeave = () => lighting.setHover(false);
+      currentMount.addEventListener('pointerenter', onPointerEnter);
+      currentMount.addEventListener('pointerleave', onPointerLeave);
 
-    // ─── 6. RESPONSIVE GEOMETRY & TARGET CONFIGURATION ───
-    let heroTarget = { x: 2.40, y: -0.02, z: 0, scale: 0.82 };
+      // ─── 5. INTERACTIVE X/Y CONTROLS (Initially disabled during intro) ───
+      controls = createEmblemControls(emblemGroup, renderer.domElement);
+      controls.setBaseQuaternion(heroStartQuat);
+      controls.setEnabled(false);
+      controlsRef.current = controls;
 
-    const updateDimensions = (w, h) => {
-      const isDesktop = w >= 1024;
-      const isTablet = w >= 640 && w < 1024;
-      const aspect = w / h;
+      // ─── 6. RESPONSIVE GEOMETRY & TARGET CONFIGURATION ───
+      let heroTarget = { x: 2.40, y: -0.02, z: 0, scale: 0.82 };
 
-      if (isDesktop) {
-        // Positioned at ~75% of usable viewport width, ~65% height — clear of Hero typography
-        const offsetX = Math.min(2.65, Math.max(1.9, aspect * 1.50));
-        heroTarget = { x: offsetX, y: -0.02, z: 0, scale: 0.82 };
-      } else if (isTablet) {
-        heroTarget = { x: 1.15, y: 0.10, z: -0.4, scale: 0.68 };
-      } else {
-        heroTarget = { x: 0, y: 0.65, z: -0.8, scale: 0.58 };
-      }
-    };
+      const updateDimensions = (w, h) => {
+        const isDesktop = w >= 1024;
+        const isTablet = w >= 640 && w < 1024;
+        const aspect = w / h;
 
-    updateDimensions(width, height);
-
-    // ─── 7.5. PRE-WARM SHADERS & GPU PIPELINE (Zero-Hitch Startup) ───
-    // Compile all WebGL programs and prime GPU textures/buffers synchronously
-    renderer.compile(scene, camera);
-    renderer.render(scene, camera);
-
-    // ─── 8. CINEMATIC 4.5-SECOND TIMELINE ENGINE ───
-    const clock = new THREE.Clock();
-    let timelineTime = 0;
-    const phaseNotified = {
-      intro: false,
-      transition: false,
-      interactive: false,
-      complete: false
-    };
-
-    // Smooth cubic bezier ease-in-out S-curve with continuous 1st derivative
-    const easeInOutCubic = (t) => {
-      const p = Math.max(0, Math.min(1, t));
-      return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    };
-
-    // ─── 9. ANIMATION LOOP (Delta-time safe 60 FPS) ───
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      if (!inView || !pageVisible) return;
-
-      const delta = Math.min(clock.getDelta(), 0.08); // Bound delta to prevent jumps
-
-      // Fast-forward on Skip Intro
-      if (isSkippedRef.current && timelineTime < 3.2) {
-        timelineTime = 3.2;
-      }
-
-      timelineTime += delta;
-      if (typeof window !== 'undefined') {
-        window.__timelineTime = timelineTime;
-      }
-
-      // Initial frame ready signal
-      if (!didSignalReady) {
-        didSignalReady = true;
-        onReady?.();
-      }
-
-      // ─── TIMELINE EXECUTION (One unbroken, continuous cinematic shot) ───
-
-      // Phase triggers & notifications
-      if (timelineTime >= 0 && !phaseNotified.intro) {
-        phaseNotified.intro = true;
-        onPhaseChange?.(RevealPhase.INTRO);
-      }
-      if (timelineTime >= 1.8 && !phaseNotified.transition) {
-        phaseNotified.transition = true;
-        onPhaseChange?.(RevealPhase.CAMERA_TRANSITION);
-      }
-      if (timelineTime >= 3.2 && !phaseNotified.interactive) {
-        phaseNotified.interactive = true;
-        emblemGroup.quaternion.copy(heroStartQuat);
-        controls.setEnabled(true);
-        controls.syncAfterHandoff();
-        setIsInteractive(true);
-        onPhaseChange?.(RevealPhase.HERO_INTERACTIVE);
-      }
-      if (timelineTime >= 4.5 && !phaseNotified.complete) {
-        phaseNotified.complete = true;
-        setIsSequenceComplete(true);
-        onComplete?.();
-      }
-
-      // Movement & lighting choreography
-      if (timelineTime < 0.8) {
-        // ── PHASE 1: DARKNESS & MACRO VIEW (0.0s – 0.8s) ──
-        const p = timelineTime / 0.8;
-        const u = p * p; // Soft quadratic acceleration
-
-        camera.position.set(0, 0, 2.70);
-        masterGroup.position.set(0, 0, 0);
-        masterGroup.scale.setScalar(1.0);
-        emblemGroup.quaternion.copy(initialQuat);
-
-        // Specular sweep light sweeps across the carved silver AB bevels
-        const sweepX = THREE.MathUtils.lerp(-2.8, 2.8, u);
-        sweepLight.position.set(sweepX, 1.2, 3.4);
-        sweepLight.intensity = Math.sin(p * Math.PI) * 4.2;
-      } else if (timelineTime < 3.2) {
-        // ── PHASES 2 & 3: CONTINUOUS PULLBACK & MEDALLION GLIDE (0.8s – 3.2s) ──
-        const pPullback = (timelineTime - 0.8) / 2.4;
-        const uCam = easeInOutCubic(pPullback);
-
-        // Continuous camera pullback: 2.70 -> 8.20 with zero mid-flight hitch
-        const camZ = THREE.MathUtils.lerp(2.70, 8.20, uCam);
-        camera.position.set(0, 0, camZ);
-
-        // Continuous X/Y orientation slerp into canonical Hero resting angle
-        emblemGroup.quaternion.slerpQuaternions(initialQuat, heroStartQuat, uCam);
-
-        // Medallion glides cleanly to stationary hero resting position (1.6s to 3.2s)
-        if (timelineTime >= 1.6) {
-          const pGlide = (timelineTime - 1.6) / 1.6;
-          const uGlide = easeInOutCubic(pGlide);
-          const targetX = THREE.MathUtils.lerp(0, heroTarget.x, uGlide);
-          const targetY = THREE.MathUtils.lerp(0, heroTarget.y, uGlide);
-          const targetScale = THREE.MathUtils.lerp(1.0, heroTarget.scale, uGlide);
-
-          masterGroup.position.set(targetX, targetY, heroTarget.z);
-          masterGroup.scale.setScalar(targetScale);
+        if (isDesktop) {
+          // Positioned at ~75% of usable viewport width, ~65% height — clear of Hero typography
+          const offsetX = Math.min(2.65, Math.max(1.9, aspect * 1.50));
+          heroTarget = { x: offsetX, y: -0.02, z: 0, scale: 0.82 };
+        } else if (isTablet) {
+          heroTarget = { x: 1.15, y: 0.10, z: -0.4, scale: 0.68 };
         } else {
+          heroTarget = { x: 0, y: 0.65, z: -0.8, scale: 0.58 };
+        }
+      };
+
+      updateDimensions(width, height);
+
+      // ─── 7.5. PRE-WARM SHADERS & GPU PIPELINE (Zero-Hitch Startup) ───
+      // Compile all WebGL programs and prime GPU textures/buffers synchronously
+      renderer.compile(scene, camera);
+      renderer.render(scene, camera);
+
+      const handleContextLost = (e) => {
+        e.preventDefault();
+        setWebglFailed(true);
+      };
+      renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+
+      // ─── 8. CINEMATIC 4.5-SECOND TIMELINE ENGINE ───
+      const clock = new THREE.Clock();
+      let timelineTime = 0;
+      const phaseNotified = {
+        intro: false,
+        transition: false,
+        interactive: false,
+        complete: false
+      };
+
+      // Smooth cubic bezier ease-in-out S-curve with continuous 1st derivative
+      const easeInOutCubic = (t) => {
+        const p = Math.max(0, Math.min(1, t));
+        return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      };
+
+      // ─── 9. ANIMATION LOOP (Delta-time safe 60 FPS) ───
+      const animate = () => {
+        animationFrameId = requestAnimationFrame(animate);
+        if (!inView || !pageVisible) return;
+
+        const delta = Math.min(clock.getDelta(), 0.08); // Bound delta to prevent jumps
+
+        // Fast-forward on Skip Intro
+        if (isSkippedRef.current && timelineTime < 3.2) {
+          timelineTime = 3.2;
+        }
+
+        timelineTime += delta;
+        if (typeof window !== 'undefined') {
+          window.__timelineTime = timelineTime;
+        }
+
+        // Initial frame ready signal
+        if (!didSignalReady) {
+          didSignalReady = true;
+          onReady?.();
+        }
+
+        // ─── TIMELINE EXECUTION (One unbroken, continuous cinematic shot) ───
+
+        // Phase triggers & notifications
+        if (timelineTime >= 0 && !phaseNotified.intro) {
+          phaseNotified.intro = true;
+          onPhaseChange?.(RevealPhase.INTRO);
+        }
+        if (timelineTime >= 1.8 && !phaseNotified.transition) {
+          phaseNotified.transition = true;
+          onPhaseChange?.(RevealPhase.CAMERA_TRANSITION);
+        }
+        if (timelineTime >= 3.2 && !phaseNotified.interactive) {
+          phaseNotified.interactive = true;
+          emblemGroup.quaternion.copy(heroStartQuat);
+          controls.setEnabled(true);
+          controls.syncAfterHandoff();
+          setIsInteractive(true);
+          onPhaseChange?.(RevealPhase.HERO_INTERACTIVE);
+        }
+        if (timelineTime >= 4.5 && !phaseNotified.complete) {
+          phaseNotified.complete = true;
+          setIsSequenceComplete(true);
+          onComplete?.();
+        }
+
+        // Movement & lighting choreography
+        if (timelineTime < 0.8) {
+          // ── PHASE 1: DARKNESS & MACRO VIEW (0.0s – 0.8s) ──
+          const p = timelineTime / 0.8;
+          const u = p * p; // Soft quadratic acceleration
+
+          camera.position.set(0, 0, 2.70);
           masterGroup.position.set(0, 0, 0);
           masterGroup.scale.setScalar(1.0);
-        }
+          emblemGroup.quaternion.copy(initialQuat);
 
-        // Specular sweep light smoothly fades to 0
-        if (timelineTime < 1.6) {
-          sweepLight.intensity = Math.max(0, 4.2 * (1 - (timelineTime - 0.8) / 0.8));
-        } else {
-          sweepLight.intensity = 0;
-        }
-      } else {
-        // ── PHASE 4: HOMEPAGE REVEAL & FIXED-PIVOT INTERACTIVE HERO (3.2s+) ──
-        // Medallion stays strictly locked at heroTarget position (zero orbital revolution)
-        camera.position.set(0, 0, 8.20);
-        masterGroup.position.set(heroTarget.x, heroTarget.y, heroTarget.z);
-        masterGroup.scale.setScalar(heroTarget.scale);
+          // Specular sweep light sweeps across the carved silver AB bevels
+          const sweepX = THREE.MathUtils.lerp(-2.8, 2.8, u);
+          sweepLight.position.set(sweepX, 1.2, 3.4);
+          sweepLight.intensity = Math.sin(p * Math.PI) * 4.2;
+        } else if (timelineTime < 3.2) {
+          // ── PHASES 2 & 3: CONTINUOUS PULLBACK & MEDALLION GLIDE (0.8s – 3.2s) ──
+          const pPullback = (timelineTime - 0.8) / 2.4;
+          const uCam = easeInOutCubic(pPullback);
 
-        // Delta-time safe pure X/Y rotation & inertia
-        controls.update(delta);
-        lighting.update(timelineTime);
-      }
+          // Continuous camera pullback: 2.70 -> 8.20 with zero mid-flight hitch
+          const camZ = THREE.MathUtils.lerp(2.70, 8.20, uCam);
+          camera.position.set(0, 0, camZ);
 
-      renderer.render(scene, camera);
-    };
+          // Continuous X/Y orientation slerp into canonical Hero resting angle
+          emblemGroup.quaternion.slerpQuaternions(initialQuat, heroStartQuat, uCam);
 
-    // ─── 10. OBSERVERS & RESIZE ───
-    const handleResize = () => {
-      if (!currentMount) return;
-      const newWidth = currentMount.clientWidth || window.innerWidth;
-      const newHeight = currentMount.clientHeight || window.innerHeight;
+          // Medallion glides cleanly to stationary hero resting position (1.6s to 3.2s)
+          if (timelineTime >= 1.6) {
+            const pGlide = (timelineTime - 1.6) / 1.6;
+            const uGlide = easeInOutCubic(pGlide);
+            const targetX = THREE.MathUtils.lerp(0, heroTarget.x, uGlide);
+            const targetY = THREE.MathUtils.lerp(0, heroTarget.y, uGlide);
+            const targetScale = THREE.MathUtils.lerp(1.0, heroTarget.scale, uGlide);
 
-      camera.aspect = newWidth / newHeight;
-      camera.updateProjectionMatrix();
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, newWidth >= 1024 ? 1.3 : 1.0));
-      renderer.setSize(newWidth, newHeight);
-
-      updateDimensions(newWidth, newHeight);
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-      },
-      { rootMargin: '80px 0px', threshold: 0 }
-    );
-    observer.observe(currentMount);
-
-    const visibilityChange = () => {
-      pageVisible = !document.hidden;
-    };
-    document.addEventListener('visibilitychange', visibilityChange);
-
-    animate();
-
-    // ─── 11. DISPOSAL & CLEANUP ───
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', visibilityChange);
-      window.removeEventListener('resize', handleResize);
-
-      currentMount.removeEventListener('pointerenter', onPointerEnter);
-      currentMount.removeEventListener('pointerleave', onPointerLeave);
-
-      controls.dispose();
-      lighting.dispose();
-      if (studioEnvMap) studioEnvMap.dispose();
-
-      scene.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) {
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((mat) => {
-              if (mat.map) mat.map.dispose();
-              if (mat.bumpMap) mat.bumpMap.dispose();
-              if (mat.roughnessMap) mat.roughnessMap.dispose();
-              mat.dispose();
-            });
+            masterGroup.position.set(targetX, targetY, heroTarget.z);
+            masterGroup.scale.setScalar(targetScale);
           } else {
-            if (obj.material.map) obj.material.map.dispose();
-            if (obj.material.bumpMap) obj.material.bumpMap.dispose();
-            if (obj.material.roughnessMap) obj.material.roughnessMap.dispose();
-            obj.material.dispose();
+            masterGroup.position.set(0, 0, 0);
+            masterGroup.scale.setScalar(1.0);
           }
-        }
-      });
 
-      renderer.dispose();
-      if (renderer.domElement && currentMount.contains(renderer.domElement)) {
+          // Specular sweep light smoothly fades to 0
+          if (timelineTime < 1.6) {
+            sweepLight.intensity = Math.max(0, 4.2 * (1 - (timelineTime - 0.8) / 0.8));
+          } else {
+            sweepLight.intensity = 0;
+          }
+        } else {
+          // ── PHASE 4: HOMEPAGE REVEAL & FIXED-PIVOT INTERACTIVE HERO (3.2s+) ──
+          // Medallion stays strictly locked at heroTarget position (zero orbital revolution)
+          camera.position.set(0, 0, 8.20);
+          masterGroup.position.set(heroTarget.x, heroTarget.y, heroTarget.z);
+          masterGroup.scale.setScalar(heroTarget.scale);
+
+          // Delta-time safe pure X/Y rotation & inertia
+          controls.update(delta);
+          lighting.update(timelineTime);
+        }
+
+        renderer.render(scene, camera);
+      };
+
+      // ─── 10. OBSERVERS & RESIZE ───
+      const handleResize = () => {
+        if (!currentMount) return;
+        const newWidth = currentMount.clientWidth || window.innerWidth;
+        const newHeight = currentMount.clientHeight || window.innerHeight;
+
+        camera.aspect = newWidth / newHeight;
+        camera.updateProjectionMatrix();
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, newWidth >= 1024 ? 1.3 : 1.0));
+        renderer.setSize(newWidth, newHeight);
+
+        updateDimensions(newWidth, newHeight);
+      };
+
+      window.addEventListener('resize', handleResize);
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+        },
+        { rootMargin: '80px 0px', threshold: 0 }
+      );
+      observer.observe(currentMount);
+
+      const visibilityChange = () => {
+        pageVisible = !document.hidden;
+      };
+      document.addEventListener('visibilitychange', visibilityChange);
+
+      animate();
+
+      // ─── 11. DISPOSAL & CLEANUP ───
+      return () => {
+        cancelAnimationFrame(animationFrameId);
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', visibilityChange);
+        window.removeEventListener('resize', handleResize);
+
+        currentMount.removeEventListener('pointerenter', onPointerEnter);
+        currentMount.removeEventListener('pointerleave', onPointerLeave);
+        renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+
+        controls.dispose();
+        lighting.dispose();
+        if (studioEnvMap) studioEnvMap.dispose();
+
+        scene.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) {
+              obj.material.forEach((mat) => {
+                if (mat.map) mat.map.dispose();
+                if (mat.bumpMap) mat.bumpMap.dispose();
+                if (mat.roughnessMap) mat.roughnessMap.dispose();
+                mat.dispose();
+              });
+            } else {
+              if (obj.material.map) obj.material.map.dispose();
+              if (obj.material.bumpMap) obj.material.bumpMap.dispose();
+              if (obj.material.roughnessMap) obj.material.roughnessMap.dispose();
+              obj.material.dispose();
+            }
+          }
+        });
+
+        renderer.dispose();
+        if (renderer.domElement && currentMount.contains(renderer.domElement)) {
+          currentMount.removeChild(renderer.domElement);
+        }
+        if (typeof window !== 'undefined') {
+          delete window.__timelineTime;
+        }
+      };
+    } catch (err) {
+      console.warn('3D AB Emblem initialization failed, falling back to vector medallion:', err);
+      controls?.dispose?.();
+      lighting?.dispose?.();
+      studioEnvMap?.dispose?.();
+      if (renderer?.domElement && currentMount.contains(renderer.domElement)) {
         currentMount.removeChild(renderer.domElement);
       }
-      if (typeof window !== 'undefined') {
-        delete window.__timelineTime;
-      }
-    };
-  }, [reducedMotion, onReady, onPhaseChange, onComplete]);
+      renderer?.dispose?.();
+      queueMicrotask(() => setWebglFailed(true));
+      onReady?.();
+      onPhaseChange?.(RevealPhase.HERO_INTERACTIVE);
+      onComplete?.();
+    }
+  }, [reducedMotion, webglFailed, onReady, onPhaseChange, onComplete]);
 
-  if (reducedMotion || !HAS_WEBGL) {
+  if (reducedMotion || !HAS_WEBGL || webglFailed) {
     return <EmblemFallback />;
   }
 

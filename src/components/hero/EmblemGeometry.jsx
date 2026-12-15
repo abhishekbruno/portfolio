@@ -102,12 +102,89 @@ export function createStudioEnvironmentMap(renderer) {
 }
 
 /**
- * Generates high-resolution microscopic surface finishing textures ONLY:
- * - Fine concentric lathe brushed titanium roughness & natural edge wear
- * - Microscopic rose-engine guilloché interference waves on bumpMap
- * Zero painted lettering or fake carved graphics.
+ * Draws a sculpted, multi-lobed baroque/neo-noir acanthus scroll ribbon with
+ * raised brushed-silver crest, crisp dark recessed outline, and parallel etched
+ * shading grooves — mimicking master hand-engraved coin dies.
+ */
+function drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, baseAngle, rStart, rEnd, mirror = 1, scale = 1) {
+  const cos = Math.cos(baseAngle);
+  const sin = Math.sin(baseAngle);
+  const perpX = -sin * mirror;
+  const perpY = cos * mirror;
+
+  const pt = (r, lateral) => [
+    cx + cos * r + perpX * lateral * scale,
+    cy + sin * r + perpY * lateral * scale
+  ];
+
+  // Primary S-curve scroll spine & curled volute tip
+  const p0 = pt(rStart, 0);
+  const c1 = pt(rStart + (rEnd - rStart) * 0.34, scale * 34);
+  const c2 = pt(rStart + (rEnd - rStart) * 0.72, -scale * 26);
+  const p1 = pt(rEnd, scale * 12);
+
+  // 1. Deeply recessed dark channel halo (carves the scroll out of the background)
+  const drawPath = (ctx, stroke, width) => {
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p1[0], p1[1]);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  };
+
+  drawPath(bCtx, 'rgba(24, 24, 24, 0.88)', scale * 14.5);
+  drawPath(aCtx, 'rgba(15, 17, 22, 0.88)', scale * 14.0);
+  drawPath(rCtx, 'rgba(215, 215, 215, 0.75)', scale * 14.0);
+
+  // 2. Raised brushed-silver scroll ribbon body
+  drawPath(bCtx, 'rgba(222, 222, 222, 0.85)', scale * 8.2);
+  drawPath(aCtx, 'rgba(138, 148, 162, 0.82)', scale * 7.8);
+  drawPath(rCtx, 'rgba(62, 62, 62, 0.72)', scale * 7.8);
+
+  // 3. Central fine engraved spine groove inside the ribbon
+  drawPath(bCtx, 'rgba(42, 42, 42, 0.75)', scale * 1.9);
+  drawPath(aCtx, 'rgba(24, 28, 36, 0.78)', scale * 1.8);
+
+  // 4. Secondary curling leaf-lobes & parallel etched shading lines
+  for (let k = 1; k <= 5; k++) {
+    const t = k / 6;
+    const hr = rStart + (rEnd - rStart) * (0.14 + t * 0.72);
+    const hLat = (k % 2 === 0 ? 1 : -1) * (14 + k * 5.2);
+    const h0 = pt(hr, hLat * 0.18);
+    const hMid = pt(hr + (rEnd - rStart) * 0.08, hLat * 0.95);
+    const h1 = pt(hr + (rEnd - rStart) * 0.18, hLat * 1.35);
+
+    // Dark recessed cut
+    [
+      [bCtx, 'rgba(32, 32, 32, 0.76)', scale * 4.2],
+      [aCtx, 'rgba(18, 21, 28, 0.80)', scale * 4.0],
+      [bCtx, 'rgba(205, 205, 205, 0.68)', scale * 1.9],
+      [aCtx, 'rgba(122, 132, 146, 0.70)', scale * 1.7]
+    ].forEach(([ctx, col, w]) => {
+      ctx.beginPath();
+      ctx.moveTo(h0[0], h0[1]);
+      ctx.quadraticCurveTo(hMid[0], hMid[1], h1[0], h1[1]);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.0, w);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    });
+  }
+}
+
+/**
+ * Generates high-resolution 3-channel PBR engraving & finishing textures:
+ * - map: aged steel / gunmetal raised scrollwork (#8a94a2) over dark oxidized stippled cavities (#1a1d24)
+ * - roughnessMap: polished raised scrollwork (darker) vs matte recessed cuts (brighter) + micro-scratches
+ * - bumpMap: deep hand-engraved filigree scrolls, parallel etched hatching, guilloché & concentric rings
  */
 function createCeremonialSurfaceMaps(size = 1024, variant = 'front') {
+  const albedoCanvas = document.createElement('canvas');
+  albedoCanvas.width = albedoCanvas.height = size;
+  const aCtx = albedoCanvas.getContext('2d');
+
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = roughCanvas.height = size;
   const rCtx = roughCanvas.getContext('2d');
@@ -118,13 +195,23 @@ function createCeremonialSurfaceMaps(size = 1024, variant = 'front') {
 
   const cx = size / 2;
   const cy = size / 2;
+  const sc = size / 1024;
+
+  // Base aged blackened-steel / dark gunmetal background
+  const baseRadial = aCtx.createRadialGradient(cx, cy, size * 0.04, cx, cy, size * 0.5);
+  baseRadial.addColorStop(0, variant === 'front' ? '#363c46' : '#323842');
+  baseRadial.addColorStop(0.62, '#2d323b');
+  baseRadial.addColorStop(0.86, '#505866');
+  baseRadial.addColorStop(1, '#343a44');
+  aCtx.fillStyle = baseRadial;
+  aCtx.fillRect(0, 0, size, size);
 
   // Base metallic roughness variation
-  rCtx.fillStyle = '#cfcfcf';
+  rCtx.fillStyle = '#c4c4c4';
   rCtx.fillRect(0, 0, size, size);
 
-  // Neutral bump baseline
-  bCtx.fillStyle = '#808080';
+  // Recessed baseline so raised scrollwork pops cleanly
+  bCtx.fillStyle = '#686868';
   bCtx.fillRect(0, 0, size, size);
 
   let seed = variant === 'front' ? 4019 : 7391;
@@ -133,59 +220,135 @@ function createCeremonialSurfaceMaps(size = 1024, variant = 'front') {
     return seed / 4294967296;
   };
 
-  // Subtle radial brushed titanium micro-scratches & machining tool arcs
-  const scratchCount = Math.floor(size * 1.55);
-  for (let i = 0; i < scratchCount; i++) {
-    const angle = rnd() * Math.PI * 2;
-    const radius = (0.04 + rnd() * 0.45) * size;
-    const sweep = 0.015 + rnd() * 0.18;
-    const shade = Math.floor(155 + rnd() * 95);
+  // 1. Fine radial sunburst micro-hatching on inner field
+  const rayCount = variant === 'front' ? 160 : 180;
+  const rayInner = size * (variant === 'front' ? 0.12 : 0.09);
+  const rayOuter = size * (variant === 'front' ? 0.335 : 0.225);
+  for (let i = 0; i < rayCount; i++) {
+    const a = (i / rayCount) * Math.PI * 2;
+    const x0 = cx + Math.cos(a) * rayInner;
+    const y0 = cy + Math.sin(a) * rayInner;
+    const x1 = cx + Math.cos(a) * rayOuter;
+    const y1 = cy + Math.sin(a) * rayOuter;
 
-    rCtx.beginPath();
-    rCtx.arc(cx, cy, radius, angle, angle + sweep);
-    rCtx.strokeStyle = `rgba(${shade},${shade},${shade},${0.11 + rnd() * 0.22})`;
-    rCtx.lineWidth = Math.max(0.6, size * 0.0008 + rnd() * (size * 0.0012));
-    rCtx.stroke();
-
-    const bVal = rnd() > 0.5 ? 162 : 96;
     bCtx.beginPath();
-    bCtx.arc(cx, cy, radius, angle, angle + sweep);
-    bCtx.strokeStyle = `rgba(${bVal},${bVal},${bVal},0.22)`;
-    bCtx.lineWidth = Math.max(0.6, size * 0.0008);
+    bCtx.moveTo(x0, y0);
+    bCtx.lineTo(x1, y1);
+    bCtx.strokeStyle = i % 2 === 0 ? 'rgba(42, 42, 42, 0.34)' : 'rgba(165, 165, 165, 0.24)';
+    bCtx.lineWidth = Math.max(0.7, sc * 1.1);
     bCtx.stroke();
   }
 
-  // Microscopic rose-engine guilloché wave lines
-  const waves = variant === 'front' ? 30 : 38;
+  // 2. Rose-engine guilloché wave bands
+  const waves = variant === 'front' ? 34 : 40;
   const lobes = variant === 'front' ? 18 : 24;
   for (let w = 0; w < waves; w++) {
     const rBase =
       variant === 'front'
-        ? size * (0.35 + (w / waves) * 0.095)
-        : size * (0.24 + (w / waves) * 0.195);
+        ? size * (0.345 + (w / waves) * 0.115)
+        : size * (0.235 + (w / waves) * 0.205);
     bCtx.beginPath();
-    const steps = 180;
+    const steps = 200;
     for (let s = 0; s <= steps; s++) {
       const th = (s / steps) * Math.PI * 2;
-      const amp = size * (variant === 'front' ? 0.0026 : 0.0032);
+      const amp = size * (variant === 'front' ? 0.0028 : 0.0034);
       const r = rBase + Math.sin(th * lobes + w * 0.55) * amp;
       const px = cx + Math.cos(th) * r;
       const py = cy + Math.sin(th) * r;
       if (s === 0) bCtx.moveTo(px, py);
       else bCtx.lineTo(px, py);
     }
-    bCtx.strokeStyle = w % 2 === 0 ? 'rgba(198, 198, 198, 0.30)' : 'rgba(60, 60, 60, 0.30)';
-    bCtx.lineWidth = Math.max(0.8, size * 0.0012);
+    bCtx.strokeStyle = w % 2 === 0 ? 'rgba(205, 205, 205, 0.34)' : 'rgba(40, 40, 40, 0.34)';
+    bCtx.lineWidth = Math.max(0.8, sc * 1.25);
     bCtx.stroke();
   }
 
-  // Subtle outer-rim burnished wear (darker pixels polish raised outer rim)
-  const edgeWear = rCtx.createRadialGradient(cx, cy, size * 0.42, cx, cy, size * 0.5);
+  // 3. Dense Neo-Noir Flowing Filigree & Etched Scrollwork
+  if (variant === 'front') {
+    // Inner orbital filigree around the carved AB (12-fold dense interlocking acanthus scrolls)
+    const innerSectors = 12;
+    for (let i = 0; i < innerSectors; i++) {
+      const a = (i / innerSectors) * Math.PI * 2;
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.17, size * 0.328, 1, sc * 1.05);
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.17, size * 0.328, -1, sc * 1.05);
+    }
+    // Outer ceremonial ring scrollwork (24-fold dense interlocking wave-scrolls)
+    const outerSectors = 24;
+    for (let i = 0; i < outerSectors; i++) {
+      const a = (i / outerSectors) * Math.PI * 2 + Math.PI / 24;
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.362, size * 0.438, i % 2 === 0 ? 1 : -1, sc * 0.85);
+    }
+  } else {
+    // Reverse face: ultra-dense ceremonial scrollwork
+    const revInner = 16;
+    for (let i = 0; i < revInner; i++) {
+      const a = (i / revInner) * Math.PI * 2;
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.135, size * 0.258, 1, sc * 0.90);
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.135, size * 0.258, -1, sc * 0.90);
+    }
+    const revOuter = 24;
+    for (let i = 0; i < revOuter; i++) {
+      const a = (i / revOuter) * Math.PI * 2;
+      drawEngravedScrollBranch(bCtx, rCtx, aCtx, cx, cy, a, size * 0.295, size * 0.428, i % 2 === 0 ? 1 : -1, sc * 0.98);
+    }
+  }
+
+  // 4. Crisp concentric machined V-channel borders
+  const ringRadii = variant === 'front' ? [0.332, 0.362, 0.442, 0.468] : [0.222, 0.282, 0.345, 0.432, 0.468];
+  ringRadii.forEach((rf) => {
+    const rr = size * rf;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, rr, 0, Math.PI * 2);
+    bCtx.strokeStyle = 'rgba(26, 26, 26, 0.90)';
+    bCtx.lineWidth = Math.max(1.2, sc * 2.6);
+    bCtx.stroke();
+
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, rr + sc * 2.2, 0, Math.PI * 2);
+    bCtx.strokeStyle = 'rgba(225, 225, 225, 0.72)';
+    bCtx.lineWidth = Math.max(0.9, sc * 1.6);
+    bCtx.stroke();
+
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, rr, 0, Math.PI * 2);
+    aCtx.strokeStyle = 'rgba(14, 16, 22, 0.85)';
+    aCtx.lineWidth = Math.max(1.2, sc * 2.2);
+    aCtx.stroke();
+  });
+
+  // 5. Realistic brushed titanium micro-scratches & machining tool arcs
+  const scratchCount = Math.floor(size * 1.45);
+  for (let i = 0; i < scratchCount; i++) {
+    const angle = rnd() * Math.PI * 2;
+    const radius = (0.04 + rnd() * 0.45) * size;
+    const sweep = 0.015 + rnd() * 0.18;
+    const shade = Math.floor(145 + rnd() * 95);
+
+    rCtx.beginPath();
+    rCtx.arc(cx, cy, radius, angle, angle + sweep);
+    rCtx.strokeStyle = `rgba(${shade},${shade},${shade},${0.09 + rnd() * 0.18})`;
+    rCtx.lineWidth = Math.max(0.6, size * 0.0007 + rnd() * (size * 0.0010));
+    rCtx.stroke();
+
+    const bVal = rnd() > 0.5 ? 160 : 98;
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, radius, angle, angle + sweep);
+    bCtx.strokeStyle = `rgba(${bVal},${bVal},${bVal},0.16)`;
+    bCtx.lineWidth = Math.max(0.6, size * 0.0007);
+    bCtx.stroke();
+  }
+
+  // 6. Subtle outer-rim burnished wear (darker pixels polish raised outer rim)
+  const edgeWear = rCtx.createRadialGradient(cx, cy, size * 0.41, cx, cy, size * 0.5);
   edgeWear.addColorStop(0, 'rgba(0,0,0,0)');
-  edgeWear.addColorStop(0.55, 'rgba(90,90,90,0.18)');
-  edgeWear.addColorStop(1, 'rgba(65,65,65,0.35)');
+  edgeWear.addColorStop(0.55, 'rgba(75,75,75,0.24)');
+  edgeWear.addColorStop(1, 'rgba(55,55,55,0.42)');
   rCtx.fillStyle = edgeWear;
   rCtx.fillRect(0, 0, size, size);
+
+  const map = new THREE.CanvasTexture(albedoCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.anisotropy = 4;
@@ -193,7 +356,7 @@ function createCeremonialSurfaceMaps(size = 1024, variant = 'front') {
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.anisotropy = 4;
 
-  return { roughnessMap, bumpMap };
+  return { map, roughnessMap, bumpMap };
 }
 
 /**
@@ -463,65 +626,95 @@ function createMedallionBlankMesh(materials, radialSegs = 128) {
 }
 
 /**
- * Adds 3D ceremonial front ornamentation inside r = 1.66..2.13 without overcrowding.
+ * Builds a tapered, beveled 3D filigree blade-scroll relief leaf using ExtrudeGeometry
+ * so it sits flush on the coin face without looking like floating wire.
  */
-function addFrontCeremonialOrnamentation(group, { silverMat, cavityMat, antiqueGoldMat, gunmetalMat }) {
+function createFiligreeScrollGeometry(rInner, rOuter, sweepRad = 0.20) {
+  const shape = new THREE.Shape();
+  const rMid = (rInner + rOuter) * 0.5;
+  shape.moveTo(rInner, 0);
+  shape.quadraticCurveTo(rMid, sweepRad * rMid * 0.42, rOuter, sweepRad * rOuter * 0.18);
+  shape.quadraticCurveTo(rMid + 0.02, sweepRad * rMid * 0.10, rInner, 0);
+  shape.closePath();
+
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: 0.008,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 2
+  });
+}
+
+/**
+ * Adds 3D ceremonial front ornamentation inside r = 1.42..2.22:
+ * - Sculpted 3D filigree scroll arcs framing the AB field & outer ornamental channel
+ * - Double beaded numismatic collars (72 inner + 96 outer micro-beads)
+ * - Cardinal antique-gold lozenge cartouches & intercardinal blade finials
+ */
+function addFrontCeremonialOrnamentation(group, { wreathLeafMat, silverMat, cavityMat, antiqueGoldMat, gunmetalMat }) {
+  const dummy = new THREE.Object3D();
+
   // 1. Engraved Ornamental Inner Border: 72 fluted precision silver beads at r = 1.696
   const beadCount = 72;
   const beadGeo = new THREE.CylinderGeometry(0.013, 0.017, 0.022, 8);
   const beads = new THREE.InstancedMesh(beadGeo, silverMat, beadCount);
-  const dummy = new THREE.Object3D();
   for (let i = 0; i < beadCount; i++) {
     const a = (i / beadCount) * Math.PI * 2;
     dummy.position.set(Math.cos(a) * 1.696, Math.sin(a) * 1.696, 0.233);
     dummy.rotation.set(Math.PI / 2, a, 0);
+    dummy.scale.setScalar(1);
     dummy.updateMatrix();
     beads.setMatrixAt(i, dummy.matrix);
   }
   beads.instanceMatrix.needsUpdate = true;
   group.add(beads);
 
-  // 2. Subtle Radial Recessed Separators around orbital plateau (r = 1.908, excluding cardinals)
-  const sepShape = new THREE.Shape();
-  sepShape.moveTo(-0.011, -0.085);
-  sepShape.lineTo(0.011, -0.085);
-  sepShape.lineTo(0.011, 0.085);
-  sepShape.lineTo(-0.011, 0.085);
-  sepShape.closePath();
-
-  const sepGeo = new THREE.ExtrudeGeometry(sepShape, {
-    depth: 0.010,
-    bevelEnabled: true,
-    bevelThickness: 0.005,
-    bevelSize: 0.004,
-    bevelSegments: 2
-  });
-
-  const sepAngles = [];
-  for (let i = 0; i < 32; i++) {
-    if (i % 4 !== 0) {
-      sepAngles.push((i / 32) * Math.PI * 2);
-    }
-  }
-  const sepMesh = new THREE.InstancedMesh(sepGeo, gunmetalMat, sepAngles.length);
-  sepAngles.forEach((a, idx) => {
-    dummy.position.set(Math.cos(a) * 1.908, Math.sin(a) * 1.908, 0.225);
-    dummy.rotation.set(0, 0, a - Math.PI / 2);
+  // 1b. Outer Rope / Micro-Beaded Collar: 96 precision beads at r = 2.155
+  const outerBeadCount = 96;
+  const outerBeadGeo = new THREE.CylinderGeometry(0.010, 0.014, 0.018, 6);
+  const outerBeads = new THREE.InstancedMesh(outerBeadGeo, silverMat, outerBeadCount);
+  for (let i = 0; i < outerBeadCount; i++) {
+    const a = (i / outerBeadCount) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 2.155, Math.sin(a) * 2.155, 0.236);
+    dummy.rotation.set(Math.PI / 2, a, 0);
+    dummy.scale.setScalar(1);
     dummy.updateMatrix();
-    sepMesh.setMatrixAt(idx, dummy.matrix);
-  });
-  sepMesh.instanceMatrix.needsUpdate = true;
-  group.add(sepMesh);
+    outerBeads.setMatrixAt(i, dummy.matrix);
+  }
+  outerBeads.instanceMatrix.needsUpdate = true;
+  group.add(outerBeads);
+
+  // 2. Sculpted 3D Filigree Blade-Scroll Reliefs (16 mirrored pairs in the r = 1.79..2.02 channel)
+  const scrollGeo = createFiligreeScrollGeometry(1.79, 2.02, 0.19);
+  const scrollCount = 16;
+  const frontScrollsA = new THREE.InstancedMesh(scrollGeo, [wreathLeafMat, silverMat], scrollCount);
+  const frontScrollsB = new THREE.InstancedMesh(scrollGeo, [gunmetalMat, silverMat], scrollCount);
+  for (let i = 0; i < scrollCount; i++) {
+    const a = (i / scrollCount) * Math.PI * 2 + Math.PI / 16;
+    dummy.position.set(0, 0, 0.226);
+    dummy.rotation.set(0, 0, a);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    frontScrollsA.setMatrixAt(i, dummy.matrix);
+
+    dummy.scale.set(1, -1, 1);
+    dummy.updateMatrix();
+    frontScrollsB.setMatrixAt(i, dummy.matrix);
+  }
+  frontScrollsA.instanceMatrix.needsUpdate = true;
+  frontScrollsB.instanceMatrix.needsUpdate = true;
+  group.add(frontScrollsA, frontScrollsB);
 
   // 3. Cardinal Ceremonial Lozenge Separators (0°, 90°, 180°, 270° with antique-gold accent cores)
   const diamondSocketShape = new THREE.Shape();
-  diamondSocketShape.moveTo(0, 0.115);
-  diamondSocketShape.lineTo(0.052, 0);
-  diamondSocketShape.lineTo(0, -0.115);
-  diamondSocketShape.lineTo(-0.052, 0);
+  diamondSocketShape.moveTo(0, 0.122);
+  diamondSocketShape.lineTo(0.056, 0);
+  diamondSocketShape.lineTo(0, -0.122);
+  diamondSocketShape.lineTo(-0.056, 0);
   diamondSocketShape.closePath();
   const socketGeo = new THREE.ExtrudeGeometry(diamondSocketShape, {
-    depth: 0.012,
+    depth: 0.013,
     bevelEnabled: true,
     bevelThickness: 0.006,
     bevelSize: 0.006,
@@ -529,13 +722,13 @@ function addFrontCeremonialOrnamentation(group, { silverMat, cavityMat, antiqueG
   });
 
   const goldInlayShape = new THREE.Shape();
-  goldInlayShape.moveTo(0, 0.078);
-  goldInlayShape.lineTo(0.028, 0);
-  goldInlayShape.lineTo(0, -0.078);
-  goldInlayShape.lineTo(-0.028, 0);
+  goldInlayShape.moveTo(0, 0.082);
+  goldInlayShape.lineTo(0.030, 0);
+  goldInlayShape.lineTo(0, -0.082);
+  goldInlayShape.lineTo(-0.030, 0);
   goldInlayShape.closePath();
   const goldInlayGeo = new THREE.ExtrudeGeometry(goldInlayShape, {
-    depth: 0.012,
+    depth: 0.013,
     bevelEnabled: true,
     bevelThickness: 0.006,
     bevelSize: 0.005,
@@ -546,23 +739,33 @@ function addFrontCeremonialOrnamentation(group, { silverMat, cavityMat, antiqueG
     const dGroup = new THREE.Group();
     const socket = new THREE.Mesh(socketGeo, [cavityMat, silverMat]);
     const inlay = new THREE.Mesh(goldInlayGeo, antiqueGoldMat);
-    inlay.position.z = 0.008;
+    inlay.position.z = 0.009;
     dGroup.add(socket, inlay);
-    dGroup.position.set(Math.cos(a) * 1.908, Math.sin(a) * 1.908, 0.223);
+    dGroup.position.set(Math.cos(a) * 1.908, Math.sin(a) * 1.908, 0.224);
     dGroup.rotation.z = a - Math.PI / 2;
     group.add(dGroup);
   });
 
-  // 4. Intercardinal Geometric Split Notch Bars (45°, 135°, 225°, 315°)
-  const chevronBarGeo = new THREE.BoxGeometry(0.018, 0.16, 0.014);
+  // 4. Intercardinal Blade-Spear Finials (45°, 135°, 225°, 315°)
+  const spearShape = new THREE.Shape();
+  spearShape.moveTo(0, 0.115);
+  spearShape.lineTo(0.028, 0);
+  spearShape.lineTo(0, -0.115);
+  spearShape.lineTo(-0.028, 0);
+  spearShape.closePath();
+  const spearGeo = new THREE.ExtrudeGeometry(spearShape, {
+    depth: 0.012,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.005,
+    bevelSegments: 2
+  });
+
   [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4].forEach((a) => {
     const cGroup = new THREE.Group();
-    const b1 = new THREE.Mesh(chevronBarGeo, silverMat);
-    const b2 = new THREE.Mesh(chevronBarGeo, silverMat);
-    b1.position.x = -0.022;
-    b2.position.x = 0.022;
-    cGroup.add(b1, b2);
-    cGroup.position.set(Math.cos(a) * 1.908, Math.sin(a) * 1.908, 0.230);
+    const spear = new THREE.Mesh(spearGeo, [gunmetalMat, silverMat]);
+    cGroup.add(spear);
+    cGroup.position.set(Math.cos(a) * 1.908, Math.sin(a) * 1.908, 0.226);
     cGroup.rotation.z = a - Math.PI / 2;
     group.add(cGroup);
   });
@@ -718,6 +921,55 @@ function addReverseCeremonialOrnamentation(
   }
   ticks.instanceMatrix.needsUpdate = true;
   backGroup.add(ticks);
+
+  // 6. Reverse Sculpted Ceremonial 8-Point Sovereign Compass Crest (framing the inner medallion)
+  const compassShape = new THREE.Shape();
+  for (let p = 0; p < 16; p++) {
+    const a = (p / 16) * Math.PI * 2;
+    const r = p % 2 === 0 ? (p % 4 === 0 ? 0.94 : 0.72) : 0.26;
+    if (p === 0) compassShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else compassShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  compassShape.closePath();
+  const compassGeo = new THREE.ExtrudeGeometry(compassShape, {
+    depth: 0.016,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.007,
+    bevelSegments: 2
+  });
+  const compassMesh = new THREE.Mesh(compassGeo, [gunmetalMat, silverMat]);
+  compassMesh.position.z = BACK_CAVITY_Z + 0.004;
+  backGroup.add(compassMesh);
+
+  // 7. Reverse Ceremonial Beaded Inner Collar (64 beads at r = 1.48)
+  const revBeadCount = 64;
+  const revBeadGeo = new THREE.CylinderGeometry(0.011, 0.015, 0.018, 6);
+  const revBeads = new THREE.InstancedMesh(revBeadGeo, silverMat, revBeadCount);
+  for (let i = 0; i < revBeadCount; i++) {
+    const a = (i / revBeadCount) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 1.48, Math.sin(a) * 1.48, 0.230);
+    dummy.rotation.set(Math.PI / 2, a, 0);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    revBeads.setMatrixAt(i, dummy.matrix);
+  }
+  revBeads.instanceMatrix.needsUpdate = true;
+  backGroup.add(revBeads);
+
+  // 8. Reverse Outer Sweeping 3D Filigree Scrolls (12-fold symmetry weaving past the laurel wreath)
+  const revScrollGeo = createFiligreeScrollGeometry(1.56, 1.98, 0.22);
+  const revScrolls = new THREE.InstancedMesh(revScrollGeo, [wreathLeafMat, silverMat], 12);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    dummy.position.set(0, 0, 0.226);
+    dummy.rotation.set(0, 0, a);
+    dummy.scale.set(1, i % 2 === 0 ? 1 : -1, 1);
+    dummy.updateMatrix();
+    revScrolls.setMatrixAt(i, dummy.matrix);
+  }
+  revScrolls.instanceMatrix.needsUpdate = true;
+  backGroup.add(revScrolls);
 }
 
 /**
@@ -727,72 +979,74 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
   const masterGroup = new THREE.Group();
   const texSize = textureQuality === 'desktop' ? 1280 : 640;
 
-  // Microscopic surface finishing maps ONLY (radial brushing & rose-engine guilloché)
+  // High-resolution 3-channel PBR engraving & finishing maps
   const frontMaps = createCeremonialSurfaceMaps(texSize, 'front');
   const backMaps = createCeremonialSurfaceMaps(texSize, 'back');
 
   // ─── PBR MATERIALS ───
 
-  // Aged Black Titanium (Front body & faceplate surface)
+  // Aged Black Titanium / Blackened Steel (Front body & faceplate surface)
   const frontTitaniumMat = new THREE.MeshStandardMaterial({
-    color: 0x454c57,
-    metalness: 0.94,
-    roughness: 0.31,
+    color: 0xffffff,
+    map: frontMaps.map,
+    metalness: 0.92,
+    roughness: 0.34,
     roughnessMap: frontMaps.roughnessMap,
     bumpMap: frontMaps.bumpMap,
-    bumpScale: 0.018,
-    envMapIntensity: 1.82
-  });
-
-  // Back Aged Black Titanium (Distinct reverse sunburst micro-finishing)
-  const backTitaniumMat = new THREE.MeshStandardMaterial({
-    color: 0x414852,
-    metalness: 0.94,
-    roughness: 0.32,
-    roughnessMap: backMaps.roughnessMap,
-    bumpMap: backMaps.bumpMap,
-    bumpScale: 0.018,
-    envMapIntensity: 1.82
-  });
-
-  // Sculpted Wreath Brushed Pewter-Silver (High contrast relief against titanium reverse)
-  const wreathLeafMat = new THREE.MeshStandardMaterial({
-    color: 0x7b8594,
-    metalness: 0.96,
-    roughness: 0.26,
+    bumpScale: 0.042,
     envMapIntensity: 1.95
   });
 
-  // Polished Silver Bevels & Inner Letter Chamfers (Crisp specular edge highlights)
-  const polishedSilverBevelMat = new THREE.MeshStandardMaterial({
-    color: 0xd0d7e2,
-    metalness: 1.0,
-    roughness: 0.18,
-    envMapIntensity: 2.2
+  // Back Aged Black Titanium (Distinct reverse engraving & patina)
+  const backTitaniumMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: backMaps.map,
+    metalness: 0.92,
+    roughness: 0.35,
+    roughnessMap: backMaps.roughnessMap,
+    bumpMap: backMaps.bumpMap,
+    bumpScale: 0.044,
+    envMapIntensity: 1.95
   });
 
-  // Darkened Rougher Cavity Floors (True recessed AB & sunken groove beds)
+  // Sculpted Wreath & Filigree Aged Pewter-Silver (High contrast relief against blackened steel)
+  const wreathLeafMat = new THREE.MeshStandardMaterial({
+    color: 0x8d97a6,
+    metalness: 0.96,
+    roughness: 0.25,
+    envMapIntensity: 2.05
+  });
+
+  // Polished Aged Silver Bevels & Inner Letter Chamfers (Crisp specular edge catches)
+  const polishedSilverBevelMat = new THREE.MeshStandardMaterial({
+    color: 0xd6dde8,
+    metalness: 1.0,
+    roughness: 0.16,
+    envMapIntensity: 2.3
+  });
+
+  // Darkened Rougher Cavity Floors (True recessed AB & deeply oxidized channel beds)
   const darkCavityMat = new THREE.MeshStandardMaterial({
-    color: 0x111318,
-    metalness: 0.78,
-    roughness: 0.65,
-    envMapIntensity: 0.8
+    color: 0x0f1116,
+    metalness: 0.76,
+    roughness: 0.68,
+    envMapIntensity: 0.75
   });
 
   // Dark Gunmetal (Machined edge flutes & subtle separators)
   const darkGunmetalMat = new THREE.MeshStandardMaterial({
-    color: 0x565e6b,
+    color: 0x525a66,
     metalness: 0.96,
-    roughness: 0.25,
-    envMapIntensity: 1.85
+    roughness: 0.24,
+    envMapIntensity: 1.9
   });
 
   // Subdued Antique Gold (Ultra-restrained ceremonial inlaid highlights only)
   const antiqueGoldMat = new THREE.MeshStandardMaterial({
-    color: 0x9c7e47,
-    metalness: 0.92,
-    roughness: 0.33,
-    envMapIntensity: 1.55
+    color: 0xa6864c,
+    metalness: 0.93,
+    roughness: 0.30,
+    envMapIntensity: 1.65
   });
 
   // ─── 1. SOLID WATER-TIGHT LATHE MEDALLION BLANK ───
@@ -806,7 +1060,7 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
   const blankMesh = createMedallionBlankMesh(latheMaterials, 128);
   masterGroup.add(blankMesh);
 
-  // ─── 2. FINELY REEDED EDGE SIDEWALL (180 Machined Flutes) ───
+  // ─── 2. FINELY REEDED & MACHINED EDGE SIDEWALL (180 Flutes + Milling Grooves + 12 Accents) ───
   const fluteCount = 180;
   const fluteGeo = new THREE.BoxGeometry(0.018, 0.015, 0.336);
   const edgeFlutes = new THREE.InstancedMesh(fluteGeo, darkGunmetalMat, fluteCount);
@@ -825,6 +1079,39 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
   edgeFlutes.instanceMatrix.needsUpdate = true;
   masterGroup.add(edgeFlutes);
 
+  // Dual precision circumferential sidewall machining bands
+  const sideGrooveGeo = new THREE.TorusGeometry(COIN_RADIUS - 0.007, 0.0075, 8, 128);
+  const sideGrooveFront = new THREE.Mesh(sideGrooveGeo, polishedSilverBevelMat);
+  sideGrooveFront.position.z = 0.088;
+  const sideGrooveBack = new THREE.Mesh(sideGrooveGeo, polishedSilverBevelMat);
+  sideGrooveBack.position.z = -0.088;
+  masterGroup.add(sideGrooveFront, sideGrooveBack);
+
+  // 12 precision sidewall hour-mark notches (cardinals in antique gold, others in silver)
+  const notchGeo = new THREE.BoxGeometry(0.024, 0.022, 0.145);
+  const silverNotchMesh = new THREE.InstancedMesh(notchGeo, polishedSilverBevelMat, 8);
+  const goldNotchMesh = new THREE.InstancedMesh(notchGeo, antiqueGoldMat, 4);
+  let sIdx = 0;
+  let gIdx = 0;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    fluteDummy.position.set(
+      Math.cos(a) * (COIN_RADIUS - 0.001),
+      Math.sin(a) * (COIN_RADIUS - 0.001),
+      0
+    );
+    fluteDummy.rotation.z = a;
+    fluteDummy.updateMatrix();
+    if (i % 3 === 0) {
+      goldNotchMesh.setMatrixAt(gIdx++, fluteDummy.matrix);
+    } else {
+      silverNotchMesh.setMatrixAt(sIdx++, fluteDummy.matrix);
+    }
+  }
+  silverNotchMesh.instanceMatrix.needsUpdate = true;
+  goldNotchMesh.instanceMatrix.needsUpdate = true;
+  masterGroup.add(silverNotchMesh, goldNotchMesh);
+
   // ─── 3. FRONT FACE (+Z) — PHYSICALLY CARVED AB + ORNAMENTATION ───
   const frontUVGen = createCircularPlateUVGenerator(COIN_RADIUS);
   const frontABPlate = createCarvedABFaceplate({
@@ -841,6 +1128,7 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
   masterGroup.add(frontABPlate);
 
   addFrontCeremonialOrnamentation(masterGroup, {
+    wreathLeafMat,
     silverMat: polishedSilverBevelMat,
     cavityMat: darkCavityMat,
     antiqueGoldMat,

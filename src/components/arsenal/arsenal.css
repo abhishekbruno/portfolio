@@ -1,0 +1,2727 @@
+/* ==========================================================================
+   THE CONTINENTAL — ENGINEERING ARMORY (V3)
+   12-Column Responsive Architecture · Full-Width Physical Wall & Investigation Links
+   Scoped cleanly under .ae-* selectors so existing portfolio sections remain intact.
+   ========================================================================== */
+
+.ae-section {
+  position: relative;
+  width: 100%;
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(4rem, 7vw, 6.5rem);
+  overflow-x: clip;
+  isolation: isolate;
+  background: linear-gradient(180deg, #07080b 0%, #0b090c 36%, #07080b 100%);
+  border-top: 1px solid rgba(196, 162, 114, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   GLOBAL ENVIRONMENT & LIGHTING
+   -------------------------------------------------------------------------- */
+.ae-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ae-walnut-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 42% at 58% 8%, rgba(86, 61, 38, 0.16) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(26, 19, 16, 0.34) 0px,
+      rgba(22, 16, 14, 0.28) 140px,
+      rgba(8, 8, 11, 0.56) 141px,
+      rgba(8, 8, 11, 0.56) 148px
+    );
+  opacity: 0.85;
+}
+
+.ae-steel-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url('/textures/chamber-metal-grain.webp');
+  background-repeat: repeat;
+  opacity: 0.055;
+  mix-blend-mode: soft-light;
+}
+
+.ae-crimson-wash {
+  position: absolute;
+  right: -6%;
+  top: 4%;
+  width: 34%;
+  height: 46%;
+  background: radial-gradient(
+    ellipse 62% 58% at 72% 38%,
+    rgba(166, 22, 38, 0.11) 0%,
+    rgba(92, 12, 22, 0.04) 48%,
+    transparent 76%
+  );
+}
+
+.ae-room-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 7, 10, 0.54) 0%, transparent 24%, transparent 76%, rgba(6, 7, 10, 0.54) 100%),
+    radial-gradient(ellipse 96% 94% at 50% 46%, transparent 56%, rgba(4, 5, 8, 0.72) 100%);
+}
+
+.ae-dust-field {
+  position: absolute;
+  inset: 0;
+}
+
+.ae-dust {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(242, 214, 174, 0.52);
+  box-shadow: 0 0 5px rgba(212, 166, 106, 0.25);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ae-dust--1 { left: 42%; top: 9%; animation: aeDustA 13s ease-in-out infinite; }
+.ae-dust--2 { left: 64%; top: 12%; animation: aeDustB 15s ease-in-out infinite 2s; }
+.ae-dust--3 { left: 78%; top: 18%; animation: aeDustA 12s ease-in-out infinite 4s; }
+.ae-dust--4 { left: 31%; top: 36%; animation: aeDustB 14s ease-in-out infinite 1s; }
+.ae-dust--5 { left: 61%; top: 52%; animation: aeDustA 11.5s ease-in-out infinite 3.5s; }
+
+/* --------------------------------------------------------------------------
+   12-COLUMN CONTAINER & SHARED HEADER SYSTEM
+   -------------------------------------------------------------------------- */
+.ae-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+.ae-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.25rem, 1.55vw, 1.5rem);
+}
+
+.ae-gallery-stream {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4rem, 7vw, 7rem);
+}
+
+.ae-bay {
+  position: relative;
+  width: 100%;
+  scroll-margin-top: 6.5rem;
+}
+
+.ae-bay-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(196, 162, 114, 0.3);
+}
+
+.ae-bay-kicker {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #c9a776;
+  margin-bottom: 0.25rem;
+}
+
+.ae-bay-title {
+  margin: 0;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.875rem, 2.55vw, 2.625rem);
+  line-height: 1.04;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #efeae2;
+}
+
+.ae-bay-subtitle {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: #a9a097;
+  text-transform: uppercase;
+}
+
+/* Shared Practical Hardware Fasteners & Rivets */
+.ae-bolt {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ecd3a6, #654e30);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ae-bolt--tl { top: 8px; left: 8px; }
+.ae-bolt--tr { top: 8px; right: 8px; }
+.ae-bolt--bl { bottom: 8px; left: 8px; }
+.ae-bolt--br { bottom: 8px; right: 8px; }
+
+/* --------------------------------------------------------------------------
+   BLOCK 01 — UNBOXED ENTRANCE THRESHOLD (COMPACT, ZERO EMPTY VOID)
+   -------------------------------------------------------------------------- */
+.ae-entrance {
+  margin-bottom: clamp(1.25rem, 2.5vh, 2rem);
+}
+
+.ae-entrance-row {
+  align-items: center;
+  padding-bottom: clamp(1.25rem, 2.2vh, 1.75rem);
+  border-bottom: 1px solid rgba(196, 162, 114, 0.22);
+}
+
+.ae-entrance-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ae-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c9a776;
+  margin-bottom: 0.65rem;
+}
+
+.ae-eyebrow-mark {
+  width: 8px;
+  height: 8px;
+  background: #c41e37;
+  flex-shrink: 0;
+}
+
+.ae-entrance-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.15rem, 3.1vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f2ece3;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.78);
+}
+
+.ae-display-crimson {
+  color: #df2238;
+}
+
+.ae-featured-statement {
+  font-family: var(--font-forge-serif), Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1.65vw, 1.72rem);
+  line-height: 1.24;
+  color: #ede4d8;
+  margin: 0 0 0.55rem;
+  padding-left: 0.95rem;
+  border-left: 2px solid #b51f37;
+}
+
+.ae-supporting-copy {
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+  line-height: 1.58;
+  color: #bbb5ae;
+  margin: 0;
+  max-width: 58ch;
+}
+
+.ae-entrance-controls {
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (min-width: 1024px) {
+  .ae-entrance-controls {
+    justify-content: flex-end;
+  }
+}
+
+.ae-entrance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.ae-btn-primary,
+.ae-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.7rem 1.35rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+}
+
+.ae-btn-primary {
+  background: #b5182d;
+  border: 1px solid #df2238;
+  color: #faf6f1;
+}
+
+.ae-btn-primary:hover,
+.ae-btn-primary:focus-visible {
+  background: #d31e36;
+  box-shadow: 0 10px 26px -8px rgba(223, 34, 56, 0.54);
+  outline: none;
+}
+
+.ae-btn-secondary {
+  background: rgba(15, 14, 17, 0.9);
+  border: 1px solid rgba(201, 167, 118, 0.42);
+  color: #e4dbd0;
+}
+
+.ae-btn-secondary:hover,
+.ae-btn-secondary:focus-visible {
+  border-color: #d6b17a;
+  background: rgba(25, 21, 19, 0.95);
+  color: #ffffff;
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   SLIM STICKY NAVIGATION STRIP
+   -------------------------------------------------------------------------- */
+.ae-nav-rail {
+  position: sticky;
+  top: 4.35rem;
+  z-index: 25;
+  margin-bottom: clamp(1.75rem, 3vh, 2.5rem);
+  border-top: 1px solid rgba(196, 162, 114, 0.34);
+  border-bottom: 1px solid rgba(196, 162, 114, 0.24);
+  background: rgba(10, 10, 14, 0.94);
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.85);
+}
+
+.ae-nav-rail-inner {
+  padding: 0.5rem 0.75rem;
+}
+
+.ae-nav-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.65rem;
+}
+
+.ae-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  background: rgba(16, 16, 20, 0.88);
+  border: 1px solid rgba(182, 146, 102, 0.22);
+  border-bottom: 2px solid transparent;
+  color: #b4aba3;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.ae-nav-pill:hover,
+.ae-nav-pill:focus-visible {
+  color: #f6efe7;
+  border-color: rgba(201, 167, 118, 0.54);
+  outline: none;
+}
+
+.ae-nav-pill.is-active {
+  color: #faf4ed;
+  border-color: rgba(201, 167, 118, 0.48);
+  border-bottom-color: #df2238;
+  background: linear-gradient(180deg, rgba(44, 18, 25, 0.58) 0%, rgba(15, 14, 18, 0.94) 100%);
+}
+
+.ae-nav-num {
+  color: #c9a776;
+  font-weight: 700;
+}
+
+.ae-nav-pill.is-active .ae-nav-num {
+  color: #df2238;
+}
+
+/* --------------------------------------------------------------------------
+   SHARED BAY PRACTICAL GALLERY LIGHTING & EVIDENCE THREAD SYSTEM
+   -------------------------------------------------------------------------- */
+.ae-lighting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ae-fixture {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ae-fixture--left { left: 16%; width: clamp(110px, 16%, 190px); }
+.ae-fixture--right { right: 16%; width: clamp(110px, 16%, 190px); }
+.ae-fixture--center { left: 50%; transform: translateX(-50%); width: 200px; }
+
+.ae-fixture-stem {
+  width: 42%;
+  height: 5px;
+  background: linear-gradient(90deg, #5a4122, #bc9258, #5a4122);
+}
+
+.ae-fixture-hood {
+  width: 100%;
+  height: 11px;
+  border-radius: 2px 2px 4px 4px;
+  border: 1px solid rgba(226, 190, 128, 0.45);
+  background: linear-gradient(180deg, #74552e 0%, #c9a063 34%, #4a351c 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.84);
+}
+
+.ae-fixture-bulb {
+  width: 82%;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 228, 174, 0.95) 0%, transparent 100%);
+  animation: aeLampGlow 11s ease-in-out infinite alternate;
+}
+
+.ae-cone {
+  width: 340%;
+  height: 440px;
+  margin-top: -2px;
+  background: radial-gradient(ellipse 52% 68% at 50% 4%, rgba(244, 198, 128, 0.125) 0%, rgba(196, 136, 72, 0.04) 45%, transparent 74%);
+}
+
+/* Red Evidence Threads SVG & Brass Anchor Pins */
+.ae-thread-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+.ae-thread-shadow {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.65);
+  stroke-width: 2.4;
+}
+
+.ae-thread-cord {
+  fill: none;
+  stroke: rgba(164, 24, 42, 0.44);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.ae-thread-group.is-lit .ae-thread-cord {
+  stroke: #df2238;
+  stroke-width: 2.1;
+}
+
+.ae-thread-tack {
+  fill: #d3aa70;
+  stroke: #3f2d17;
+  stroke-width: 1.2;
+  transition: fill 0.22s ease;
+}
+
+.ae-thread-group.is-lit .ae-thread-tack {
+  fill: #df2238;
+  stroke: #f6e1b5;
+}
+
+.ae-pin-anchor {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f4daab, #7a5c32);
+  border: 1px solid #2b2011;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  z-index: 5;
+  pointer-events: none;
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+
+.ae-pin-anchor.is-lit {
+  background: radial-gradient(circle at 35% 35%, #ff6b7d, #c41e37);
+  transform: scale(1.16);
+}
+
+.ae-pin-anchor--slip {
+  top: 10px;
+  right: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 02 / BAY 01 — LIVING INSTRUMENT WALL V3
+   - 5 Custom 2.5D Multi-Layer Metal Frames (Python, GitHub, Unreal, FastAPI, Docker)
+   - Sculpted Brass Continental Picture Lights with Coprime Irregular Flicker
+   - Perimeter Brass Thread Sockets + Zero-Rerender 3px Depth Parallax
+   -------------------------------------------------------------------------- */
+.ae-featured-wall {
+  --ae-px: 0px;
+  --ae-py: 0px;
+  position: relative;
+  padding: clamp(1.15rem, 2.2vw, 1.9rem) 0 clamp(2.85rem, 5vw, 4.25rem);
+  overflow: visible;
+  isolation: isolate;
+}
+
+.ae-wall-planks {
+  position: absolute;
+  inset: 0 clamp(-2rem, -4vw, -3.5rem);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 34%, rgba(62, 42, 25, 0.26) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(26, 18, 15, 0.3) 0px,
+      rgba(17, 13, 12, 0.22) 118px,
+      rgba(6, 7, 10, 0.64) 119px,
+      rgba(14, 12, 13, 0.26) 122px
+    );
+  border-top: 1px solid rgba(196, 162, 114, 0.18);
+  border-bottom: 1px solid rgba(196, 162, 114, 0.2);
+}
+
+.ae-parallax-bg {
+  transform: translate3d(calc(var(--ae-px, 0px) * -0.8), calc(var(--ae-py, 0px) * -0.6), 0);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ae-wall-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(90deg, #07080a, #232630, #07080a);
+  opacity: 0.85;
+}
+
+.ae-wall-seam--1 { left: 16.5%; }
+.ae-wall-seam--2 { left: 39%; }
+.ae-wall-seam--3 { right: 39%; }
+.ae-wall-seam--4 { right: 16.5%; }
+
+.ae-wall-lower-bounce {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 8%;
+  height: 46%;
+  background: radial-gradient(ellipse 68% 58% at 50% 62%, rgba(212, 166, 98, 0.055) 0%, transparent 74%);
+}
+
+.ae-wall-crimson-edge-recess {
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 24%;
+  background: radial-gradient(ellipse 68% 58% at 14% 48%, rgba(154, 18, 34, 0.1) 0%, transparent 76%);
+}
+
+/* Raised Physically Mounted Brushed-Brass Wall Lettering + One-Pass Scroll Sheen */
+.ae-raised-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: clamp(1.35rem, 2.5vh, 2.1rem);
+}
+
+.ae-raised-lettering-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-inline: 0.35rem;
+}
+
+.ae-raised-continental {
+  margin: 0;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.65rem, 4.4vw, 4.15rem);
+  line-height: 0.96;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #f8e5be 0%, #d4ab6a 46%, #835f2f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95));
+}
+
+.ae-title-scroll-sheen {
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(108deg, transparent 22%, rgba(255, 240, 206, 0.42) 50%, transparent 78%);
+  pointer-events: none;
+}
+
+.ae-raised-sub {
+  margin-top: 0.42rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+  font-weight: 600;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: #cfb48d;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96);
+}
+
+.ae-raised-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: clamp(220px, 34vw, 420px);
+  margin-top: 0.85rem;
+}
+
+.ae-raised-pin {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5dfb0, #6f532c);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.ae-raised-line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 167, 118, 0.14), rgba(201, 167, 118, 0.7), rgba(201, 167, 118, 0.14));
+}
+
+.ae-raised-diamond {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid #d5ab6d;
+  background: rgba(196, 30, 55, 0.78);
+}
+
+/* Three Sculpted Brass Continental Gallery Picture Lights */
+.ae-gallery-lights-bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 1.55vw, 1.5rem);
+  margin-bottom: clamp(0.6rem, 1.2vw, 1rem);
+  pointer-events: none;
+}
+
+.ae-g-lamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.92;
+  transition: opacity 0.35s ease;
+}
+
+.ae-g-lamp-escutcheon {
+  position: relative;
+  width: 74px;
+  height: 12px;
+  border: 1px solid rgba(212, 174, 114, 0.42);
+  background: linear-gradient(180deg, #543e20 0%, #241b0f 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+}
+
+.ae-lamp-arm {
+  position: absolute;
+  top: 8px;
+  width: 4px;
+  height: 11px;
+  background: linear-gradient(90deg, #4b371c, #cca368, #4b371c);
+}
+
+.ae-lamp-arm--l { left: 14px; }
+.ae-lamp-arm--r { right: 14px; }
+
+.ae-g-lamp-housing {
+  position: relative;
+  margin-top: 6px;
+  width: 148px;
+  height: 16px;
+  border-radius: 5px 5px 7px 7px;
+  border: 1px solid rgba(230, 194, 134, 0.56);
+  background: linear-gradient(180deg, #866335 0%, #d4ab6e 32%, #594121 76%, #2a1e0f 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 236, 198, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 2px;
+}
+
+.ae-g-lamp-reflector {
+  width: 84%;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 224, 168, 0.35);
+}
+
+.ae-g-lamp-bulb {
+  width: 76%;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 234, 186, 0.98) 0%, rgba(226, 168, 84, 0.48) 72%, transparent 100%);
+}
+
+.ae-g-lamp-cone {
+  position: absolute;
+  top: 28px;
+  width: min(440px, 38vw);
+  height: 580px;
+  background: radial-gradient(
+    ellipse 54% 66% at 50% 3%,
+    rgba(246, 200, 128, 0.14) 0%,
+    rgba(202, 142, 74, 0.05) 46%,
+    transparent 76%
+  );
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Irregular Non-Synchronized Incandescent Tungsten Flicker */
+.ae-g-lamp--left .ae-g-lamp-bulb,
+.ae-g-lamp--left .ae-g-lamp-cone {
+  animation: aeFlickerLeft 17.3s ease-in-out infinite;
+}
+
+.ae-g-lamp--center .ae-g-lamp-bulb,
+.ae-g-lamp--center .ae-g-lamp-cone {
+  animation: aeFlickerCenter 23.7s ease-in-out infinite;
+}
+
+.ae-g-lamp--right .ae-g-lamp-bulb,
+.ae-g-lamp--right .ae-g-lamp-cone {
+  animation: aeFlickerRight 19.9s ease-in-out infinite;
+}
+
+.ae-g-lamp.is-boosted .ae-g-lamp-cone {
+  background: radial-gradient(
+    ellipse 56% 68% at 50% 3%,
+    rgba(255, 214, 144, 0.22) 0%,
+    rgba(216, 154, 82, 0.08) 48%,
+    transparent 76%
+  );
+}
+
+/* 12-Column Curated Exhibit Grid & 2.5D Multi-Layer Mount Stage */
+.ae-v3-stage-grid {
+  position: relative;
+  z-index: 3;
+  row-gap: clamp(2.2rem, 4.2vw, 3.5rem);
+  padding-top: clamp(0.6rem, 1.4vw, 1.1rem);
+  align-items: start;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ae-exhibit-cell--unreal-tablet {
+    grid-column: span 12;
+    max-width: 360px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+.ae-exhibit-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.ae-exhibit-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Perimeter Mechanical Brass Pin Anchors (Seated Safely in Walnut Corridors) */
+.ae-pin-socket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 5;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ae-pin-washer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d6b278, #5c4424);
+  border: 1px solid rgba(0, 0, 0, 0.85);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.88);
+}
+
+.ae-pin-core {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5dfb0, #7c5c30);
+  transition: background 0.24s ease, transform 0.24s ease;
+}
+
+.ae-pin-socket.is-lit .ae-pin-core {
+  background: radial-gradient(circle at 35% 35%, #ff8292, #df2238);
+  transform: scale(1.18);
+}
+
+.ae-pin-socket--right { right: 8px; top: 96px; }
+.ae-pin-socket--left { left: 8px; top: 96px; }
+.ae-pin-socket--bottom-right { right: 20px; top: 186px; }
+.ae-pin-socket--bottom-left { left: 20px; top: 186px; }
+.ae-pin-socket--top-left { left: 24px; top: 4px; }
+.ae-pin-socket--top-right { right: 24px; top: 4px; }
+
+/* V3 2.5D Exhibit Trigger Container */
+.ae-v3-mount {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.05rem;
+  width: 100%;
+  padding: 0.4rem 0.25rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  text-align: center;
+}
+
+.ae-v3-contact-shadow {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-48%);
+  width: 208px;
+  height: 184px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 76% 70% at 50% 56%, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.48) 58%, transparent 86%);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.ae-v3-mount:hover .ae-v3-contact-shadow,
+.ae-v3-mount:focus-visible .ae-v3-contact-shadow {
+  transform: translateX(-45%) translateY(6px) scale(1.05);
+}
+
+.ae-v3-local-light {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 270px;
+  background: radial-gradient(ellipse 56% 58% at 50% 18%, rgba(255, 214, 148, 0.08) 0%, transparent 72%);
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 0.3s ease;
+}
+
+.ae-v3-mount:hover .ae-v3-local-light,
+.ae-v3-mount:focus-visible .ae-v3-local-light,
+.ae-v3-mount.is-selected .ae-v3-local-light {
+  opacity: 1;
+  background: radial-gradient(ellipse 58% 60% at 50% 18%, rgba(255, 222, 162, 0.22) 0%, transparent 74%);
+}
+
+/* Layer 1-3: Anchored Physical Multi-Piece Steel Chassis */
+.ae-frame-stage {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 720px;
+  transform-style: preserve-3d;
+}
+
+.ae-rear-bracket {
+  position: absolute;
+  inset: -6px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ae-steel-skirt {
+  position: absolute;
+  inset: 0;
+  transform: translate(3px, 6px);
+  background: #07080b;
+  z-index: 1;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.94);
+}
+
+.ae-steel-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(142deg, rgba(255, 232, 196, 0.14) 0%, transparent 38%),
+    linear-gradient(168deg, #272a33 0%, #14161c 58%, #0b0c10 100%);
+  background-position: calc(50% + var(--ae-px, 0px)) calc(50% + var(--ae-py, 0px));
+  border: 1px solid rgba(196, 162, 114, 0.38);
+  box-shadow: inset 0 2px 1px rgba(255, 236, 200, 0.2), inset 0 -10px 18px rgba(0, 0, 0, 0.88);
+  transition: border-color 0.25s ease;
+}
+
+.ae-v3-mount:hover .ae-steel-face,
+.ae-v3-mount:focus-visible .ae-steel-face {
+  border-color: rgba(230, 194, 134, 0.72);
+}
+
+.ae-v3-mount.is-selected .ae-steel-face {
+  border-color: #df2238;
+}
+
+.ae-dark-pocket {
+  position: absolute;
+  inset: 22px;
+  z-index: 3;
+  background: radial-gradient(circle at 46% 52%, #111318 0%, #050608 82%);
+  box-shadow: inset 0 16px 32px rgba(0, 0, 0, 0.98), inset 0 2px 5px rgba(0, 0, 0, 0.96), 0 1px 0 rgba(255, 232, 186, 0.14);
+}
+
+.ae-pocket-lathe {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.025) 0px, transparent 2px, transparent 5px);
+}
+
+/* Layer 4: Forward-Projected Emblem Plinth (Rises Outward 5-10px on Hover!) */
+.ae-raised-emblem-plinth {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 0, 12px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ae-v3-mount:hover .ae-raised-emblem-plinth,
+.ae-v3-mount:focus-visible .ae-raised-emblem-plinth,
+.ae-v3-mount.is-selected .ae-raised-emblem-plinth {
+  transform: translate3d(0, -8px, 34px);
+}
+
+.ae-standoff-shadow {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, transparent 72%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.ae-v3-mount:hover .ae-standoff-shadow,
+.ae-v3-mount:focus-visible .ae-standoff-shadow {
+  transform: translateX(-46%) translateY(6px) scale(1.16);
+}
+
+.ae-v3-emblem-svg {
+  width: 66px;
+  height: 66px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.96));
+}
+
+.ae-v3-crimson-index {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 3px;
+  background: #df2238;
+  transition: width 0.25s ease;
+  z-index: 6;
+}
+
+.ae-v3-mount.is-selected .ae-v3-crimson-index {
+  width: 46%;
+}
+
+/* ── FRAME 1: PYTHON — FORGED CIRCULAR MEDALLION ────────────────────────── */
+.ae-frame-stage--forged-medallion {
+  width: 196px;
+  height: 196px;
+}
+
+.ae-frame-stage--forged-medallion .ae-rear-bracket {
+  border-radius: 50%;
+  border: 1px dashed rgba(201, 167, 118, 0.24);
+}
+
+.ae-frame-stage--forged-medallion .ae-steel-skirt,
+.ae-frame-stage--forged-medallion .ae-steel-face,
+.ae-frame-stage--forged-medallion .ae-dark-pocket {
+  border-radius: 50%;
+}
+
+.ae-medallion-tick-collar {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  z-index: 3;
+  border: 1px dashed rgba(212, 174, 114, 0.5);
+  pointer-events: none;
+}
+
+.ae-medallion-enamel-ring {
+  position: absolute;
+  inset: 17px;
+  border-radius: 50%;
+  z-index: 3;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#0b0c10, #0b0c10) padding-box,
+    conic-gradient(from 38deg, #4b8bbe 0deg 162deg, #d8ab4a 174deg 344deg, #4b8bbe 356deg) border-box;
+  pointer-events: none;
+}
+
+.ae-lug {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background: linear-gradient(145deg, #f2dbb0, #755830);
+  z-index: 5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.ae-lug--nw { top: 20px; left: 20px; }
+.ae-lug--ne { top: 20px; right: 20px; }
+.ae-lug--sw { bottom: 20px; left: 20px; }
+.ae-lug--se { bottom: 20px; right: 20px; }
+
+/* ── FRAME 2: GITHUB — OCTAGONAL ARCHIVE CREST ──────────────────────────── */
+.ae-frame-stage--archive-crest {
+  width: 196px;
+  height: 196px;
+}
+
+.ae-frame-stage--archive-crest .ae-steel-skirt,
+.ae-frame-stage--archive-crest .ae-steel-face,
+.ae-frame-stage--archive-crest .ae-dark-pocket {
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+}
+
+.ae-octagon-silver-fillet {
+  position: absolute;
+  inset: 12px;
+  z-index: 3;
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+  border: 1.5px solid rgba(196, 204, 216, 0.45);
+  pointer-events: none;
+}
+
+.ae-corner-pin {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #dce1e9, #545b66);
+  z-index: 5;
+}
+
+.ae-corner-pin--tl { top: 20px; left: 32px; }
+.ae-corner-pin--tr { top: 20px; right: 32px; }
+.ae-corner-pin--bl { bottom: 20px; left: 32px; }
+.ae-corner-pin--br { bottom: 20px; right: 32px; }
+
+/* ── FRAME 3: UNREAL ENGINE — CIRCULAR ENGINE SEAL WITH SADDLE BRACKET ──── */
+.ae-frame-stage--engine-seal {
+  width: 212px;
+  height: 196px;
+}
+
+.ae-frame-stage--engine-seal .ae-steel-skirt,
+.ae-frame-stage--engine-seal .ae-steel-face,
+.ae-frame-stage--engine-seal .ae-dark-pocket {
+  left: 10px;
+  right: 10px;
+  border-radius: 50%;
+}
+
+.ae-seal-saddle-arm {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 62px;
+  z-index: 1;
+  background: linear-gradient(180deg, #323642 0%, #15171d 64%, #090a0d 100%);
+  border: 1px solid rgba(196, 162, 114, 0.36);
+}
+
+.ae-seal-saddle-arm--left { left: -4px; clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 86%); }
+.ae-seal-saddle-arm--right { right: -4px; clip-path: polygon(0 0, 100% 14%, 100% 86%, 0 100%); }
+
+.ae-seal-silver-bevel {
+  position: absolute;
+  inset: 12px 22px;
+  border-radius: 50%;
+  z-index: 3;
+  border: 2px solid rgba(206, 212, 222, 0.42);
+  pointer-events: none;
+}
+
+.ae-hex-nut {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background: linear-gradient(145deg, #e5e8ef, #585f6b);
+  z-index: 5;
+}
+
+.ae-hex-nut--l { left: 2px; }
+.ae-hex-nut--r { right: 2px; }
+
+/* ── FRAME 4: FASTAPI — VERTICAL PRECISION BACKEND INSTRUMENT ───────────── */
+.ae-frame-stage--backend-instrument {
+  width: 172px;
+  height: 204px;
+}
+
+.ae-frame-stage--backend-instrument .ae-steel-skirt,
+.ae-frame-stage--backend-instrument .ae-steel-face {
+  border-radius: 4px;
+}
+
+.ae-frame-stage--backend-instrument .ae-dark-pocket {
+  inset: 20px 18px;
+  border-radius: 50%;
+}
+
+.ae-vertical-tee {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82px;
+  height: 12px;
+  z-index: 3;
+  background: linear-gradient(180deg, #434856 0%, #1d2028 100%);
+  border: 1px solid rgba(196, 162, 114, 0.4);
+}
+
+.ae-vertical-tee--top { top: -6px; }
+.ae-vertical-tee--bot { bottom: -6px; }
+
+.ae-vertical-silver-trim {
+  position: absolute;
+  inset: 10px;
+  z-index: 3;
+  border: 1px solid rgba(188, 198, 210, 0.36);
+  pointer-events: none;
+}
+
+/* ── FRAME 5: DOCKER — WIDE INDUSTRIAL CONTAINER SEAL WITH BRASS CORNERS ── */
+.ae-frame-stage--container-seal {
+  width: 230px;
+  height: 164px;
+}
+
+.ae-frame-stage--container-seal .ae-steel-skirt,
+.ae-frame-stage--container-seal .ae-steel-face {
+  border-radius: 2px;
+}
+
+.ae-frame-stage--container-seal .ae-dark-pocket {
+  inset: 18px 24px;
+}
+
+.ae-brass-corner-cap {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #d4aa6a;
+  border-style: solid;
+  z-index: 5;
+}
+
+.ae-brass-corner-cap--tl { top: 4px; left: 4px; border-width: 3px 0 0 3px; }
+.ae-brass-corner-cap--tr { top: 4px; right: 4px; border-width: 3px 3px 0 0; }
+.ae-brass-corner-cap--bl { bottom: 4px; left: 4px; border-width: 0 0 3px 3px; }
+.ae-brass-corner-cap--br { bottom: 4px; right: 4px; border-width: 0 3px 3px 0; }
+
+/* Layer 5: Recessed Engraved Antique-Brass Plate */
+.ae-v3-brass-plate {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 220px;
+  padding: 0.48rem 1.3rem;
+  border-top: 1px solid rgba(226, 188, 128, 0.65);
+  border-bottom: 1px solid rgba(132, 98, 54, 0.48);
+  background: linear-gradient(180deg, rgba(64, 48, 28, 0.64) 0%, rgba(28, 21, 14, 0.92) 100%);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(255, 232, 186, 0.25);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.ae-v3-mount:hover .ae-v3-brass-plate,
+.ae-v3-mount:focus-visible .ae-v3-brass-plate {
+  border-top-color: #f6ddb0;
+}
+
+.ae-v3-mount.is-selected .ae-v3-brass-plate {
+  border-top-color: #df2238;
+  background: linear-gradient(180deg, rgba(84, 24, 34, 0.58) 0%, rgba(26, 17, 19, 0.95) 100%);
+}
+
+.ae-v3-plate-title {
+  font-family: var(--font-forge-heading), sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f6ead4;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.ae-v3-plate-sub {
+  margin-top: 0.16rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: #d2b285;
+}
+
+.ae-engraved-rivet {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5dfb0, #6f532c);
+}
+
+.ae-engraved-rivet--l { left: 8px; }
+.ae-engraved-rivet--r { right: 8px; }
+
+/* Thread Tautening + Subtle Pluck Vibration */
+.ae-thread-group.is-lit .ae-thread-cord {
+  stroke: #df2238;
+  stroke-width: 2.1;
+  animation: aeThreadPluck 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shared Base Mount Mechanics Preserved Cleanly for Bays 02, 04, 05 */
+.ae-mount {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+}
+
+.ae-mount-shadow {
+  position: absolute;
+  inset: 8px -6px -10px 6px;
+  border-radius: 4px;
+  background: radial-gradient(ellipse 90% 74% at 50% 62%, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.34) 64%, transparent 90%);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ae-mount-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid rgba(196, 162, 114, 0.3);
+  background: linear-gradient(166deg, #1b1c22 0%, #111217 65%, #0a0b0e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 196, 0.14),
+    inset 0 -10px 22px rgba(0, 0, 0, 0.62);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ae-mount-focus-strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: transparent;
+  transition: background-color 0.22s ease;
+}
+
+.ae-mount:hover .ae-mount-focus-strip,
+.ae-mount:focus-visible .ae-mount-focus-strip,
+.ae-mount.is-selected .ae-mount-focus-strip,
+.ae-mount.is-connected .ae-mount-focus-strip {
+  background: #df2238;
+}
+
+.ae-mount:hover .ae-mount-body,
+.ae-mount:focus-visible .ae-mount-body {
+  transform: translateY(-3px);
+  border-color: rgba(226, 188, 128, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 234, 198, 0.24),
+    0 14px 28px -10px rgba(0, 0, 0, 0.88);
+}
+
+.ae-mount:hover .ae-mount-shadow,
+.ae-mount:focus-visible .ae-mount-shadow {
+  transform: translate(3px, 5px) scale(1.02);
+}
+
+.ae-mount.is-connected .ae-mount-body {
+  border-color: rgba(201, 167, 118, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 192, 0.22), 0 0 18px -6px rgba(201, 167, 118, 0.35);
+}
+
+.ae-mount.is-selected .ae-mount-body {
+  border-color: #df2238;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 184, 0.2),
+    0 0 26px -6px rgba(223, 34, 56, 0.58);
+}
+
+.ae-emblem-cradle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 6px;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: radial-gradient(circle at 38% 30%, #242730 0%, #101116 74%);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 232, 194, 0.14);
+  flex-shrink: 0;
+}
+
+.ae-emblem-svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+/* Brass Nameplates (Zero VERIFIED/APPROVED clutter, legible >=15-20px tokens) */
+.ae-nameplate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  width: 100%;
+  padding: 0.65rem 0.78rem;
+  border-top: 1px solid rgba(212, 174, 114, 0.42);
+  background: linear-gradient(180deg, rgba(64, 49, 32, 0.48) 0%, rgba(25, 20, 15, 0.88) 100%);
+}
+
+.ae-nameplate-title {
+  font-family: var(--font-forge-heading), sans-serif;
+  font-size: clamp(1rem, 1.15vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f4e6cf;
+  line-height: 1.2;
+}
+
+.ae-nameplate-cat {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8a97e;
+}
+
+.ae-nameplate-usage {
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.48;
+  color: #bbb4ac;
+  margin-top: 0.18rem;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 03 / BAY 02 — THREE VERTICAL DEVELOPMENT INSTRUMENT RACKS
+   -------------------------------------------------------------------------- */
+.ae-dev-walnut-backdrop {
+  padding: clamp(1.35rem, 2.5vw, 2.15rem);
+  border: 1px solid rgba(196, 162, 114, 0.26);
+  background: linear-gradient(180deg, rgba(20, 15, 13, 0.94) 0%, rgba(10, 11, 14, 0.97) 100%);
+  box-shadow: inset 0 18px 40px rgba(0, 0, 0, 0.82);
+}
+
+.ae-racks-grid {
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .ae-rack-column--1 {
+    transform: translateY(1.35rem);
+    margin-bottom: 1.35rem;
+  }
+}
+
+.ae-rack-housing {
+  position: relative;
+  padding: 1.2rem 1rem 1.3rem;
+  border: 1px solid rgba(164, 172, 184, 0.24);
+  background: linear-gradient(180deg, #14161c 0%, #0c0d11 100%);
+  box-shadow: inset 0 10px 26px rgba(0, 0, 0, 0.8), 0 18px 38px -14px rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+}
+
+.ae-rack-spot {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 180px;
+  background: radial-gradient(ellipse 68% 60% at 50% 0%, rgba(244, 198, 128, 0.14) 0%, transparent 74%);
+  pointer-events: none;
+}
+
+.ae-rack-rails {
+  position: absolute;
+  inset: 0 12px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ae-rack-stanchion {
+  width: 10px;
+  height: 100%;
+  background: linear-gradient(90deg, #090a0d 0%, #2a2e38 45%, #12141a 100%);
+  border-inline: 1px solid rgba(196, 162, 114, 0.16);
+}
+
+.ae-rack-top-plate {
+  position: relative;
+  z-index: 1;
+  padding: 0.72rem 0.9rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: linear-gradient(180deg, #272018 0%, #15120f 100%);
+  text-align: center;
+}
+
+.ae-rack-index {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #c9a776;
+}
+
+.ae-rack-title {
+  margin: 0.18rem 0 0.12rem;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: #f3eadf;
+}
+
+.ae-rack-sub {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #a69c91;
+}
+
+.ae-rack-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ae-mount--rack-plaque .ae-mount-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 86px;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid #b58d54;
+}
+
+.ae-hw--bolted-channel.ae-mount--rack-plaque .ae-mount-body {
+  border-left: 3px solid #687382;
+  border-right: 3px solid #687382;
+}
+
+.ae-hw--clamped-rail.ae-mount--rack-plaque .ae-mount-body {
+  border-top: 2px solid #8a7352;
+  border-left: 2px solid #8a7352;
+}
+
+.ae-mount--rack-primary .ae-emblem-cradle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border-color: #d4aa6a;
+}
+
+.ae-mount--rack-plaque .ae-emblem-cradle {
+  width: 54px;
+  height: 54px;
+}
+
+.ae-mount--rack-plaque .ae-emblem-svg {
+  width: 30px;
+  height: 30px;
+}
+
+.ae-mount--rack-plaque .ae-nameplate {
+  border-top: 0;
+  border-left: 1px solid rgba(212, 174, 114, 0.28);
+  padding: 0.35rem 0 0.35rem 0.75rem;
+  background: transparent;
+}
+
+.ae-rack-base-foot {
+  position: relative;
+  z-index: 1;
+  height: 8px;
+  margin-top: 1rem;
+  background: linear-gradient(90deg, #1b1815, #473928, #1b1815);
+  border-top: 1px solid rgba(201, 167, 118, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 04 / BAY 03 — THE INTELLIGENCE DIVISION & EVIDENCE STRIP
+   -------------------------------------------------------------------------- */
+.ae-intel-wall {
+  position: relative;
+  padding: clamp(1.45rem, 2.6vw, 2.25rem);
+  border: 1px solid rgba(196, 162, 114, 0.3);
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 10%, rgba(212, 164, 96, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #0e0d10 0%, #09090c 100%);
+  box-shadow: inset 0 22px 50px rgba(0, 0, 0, 0.92);
+  overflow: hidden;
+}
+
+.ae-intel-principals {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 1.75rem;
+}
+
+.ae-intel-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  width: 100%;
+  height: 100%;
+  min-height: 235px;
+  padding: 1.35rem 1.25rem 1.15rem;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: linear-gradient(172deg, #17171c 0%, #0e0f13 65%, #09090d 100%);
+  box-shadow: inset 0 14px 28px rgba(0, 0, 0, 0.78), 0 16px 32px -12px rgba(0, 0, 0, 0.9);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.24s ease, border-color 0.22s ease, box-shadow 0.24s ease;
+  outline: none;
+}
+
+.ae-intel-box:hover,
+.ae-intel-box:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(226, 188, 128, 0.7);
+}
+
+.ae-intel-box.is-connected {
+  border-color: rgba(201, 167, 118, 0.75);
+}
+
+.ae-intel-box.is-selected {
+  border-color: #df2238;
+  box-shadow: inset 0 14px 28px rgba(0, 0, 0, 0.78), 0 0 24px -6px rgba(223, 34, 56, 0.52);
+}
+
+.ae-intel-box--protocol {
+  border-top: 3px solid #c9a776;
+}
+
+.ae-intel-box--rpa {
+  border-right: 3px solid #c9a776;
+}
+
+.ae-intel-downlight {
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 3px;
+  background: radial-gradient(ellipse at center, rgba(255, 224, 164, 0.9) 0%, transparent 100%);
+}
+
+.ae-intel-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ae-intel-tab {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #c9a776;
+}
+
+.ae-screw-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9f8158;
+}
+
+.ae-intel-showcase-row {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.ae-intel-emblem-well {
+  width: 64px;
+  height: 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: #121318;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.88);
+  flex-shrink: 0;
+}
+
+.ae-intel-emblem-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.ae-intel-annotation {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #a6998a;
+  margin-bottom: 0.15rem;
+}
+
+.ae-intel-name {
+  margin: 0;
+  font-family: var(--font-forge-heading), sans-serif;
+  font-size: clamp(1.125rem, 1.35vw, 1.35rem);
+  font-weight: 700;
+  color: #f3ebe0;
+}
+
+.ae-intel-desc {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.54;
+  color: #bfb8b0;
+}
+
+.ae-intel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(196, 162, 114, 0.2);
+}
+
+.ae-intel-foot-label {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #9e968f;
+}
+
+.ae-intel-foot-action {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #df2238;
+}
+
+/* Supporting Classified Evidence Strip */
+.ae-classified-strip {
+  position: relative;
+  z-index: 2;
+  padding-top: 1.25rem;
+  border-top: 1px dashed rgba(196, 162, 114, 0.34);
+}
+
+.ae-classified-strip-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #cbb088;
+}
+
+.ae-classified-pin-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c41e37;
+}
+
+.ae-concept-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 1rem;
+}
+
+.ae-concept-slip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 0.95rem;
+  border: 1px solid rgba(196, 162, 114, 0.28);
+  border-left: 3px solid #967751;
+  background: linear-gradient(170deg, #1b1815 0%, #121113 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+  outline: none;
+}
+
+.ae-concept-slip:hover,
+.ae-concept-slip:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(226, 188, 128, 0.65);
+}
+
+.ae-concept-slip.is-selected {
+  border-color: #df2238;
+  border-left-color: #df2238;
+}
+
+.ae-slip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 1rem;
+}
+
+.ae-slip-num {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #c9a776;
+}
+
+.ae-slip-type {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #9e9387;
+}
+
+.ae-slip-title {
+  margin: 0;
+  font-family: var(--font-forge-heading), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #efe7dc;
+}
+
+.ae-slip-summary {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.48;
+  color: #b7b0a8;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 05 / BAY 04 — CREATIVE WORKSHOP
+   -------------------------------------------------------------------------- */
+.ae-workshop-room {
+  padding: clamp(1.35rem, 2.5vw, 2.15rem);
+  border: 1px solid rgba(196, 162, 114, 0.28);
+  background: linear-gradient(180deg, #131114 0%, #090a0d 100%);
+  box-shadow: inset 0 16px 38px rgba(0, 0, 0, 0.84);
+}
+
+.ae-creative-grid {
+  align-items: stretch;
+}
+
+.ae-creative-centerpiece-col {
+  display: flex;
+}
+
+.ae-unreal-bench {
+  position: relative;
+  display: flex;
+  width: 100%;
+  padding: clamp(1.35rem, 2.5vw, 2rem);
+  border: 1px solid rgba(196, 162, 114, 0.42);
+  border-top: 3px solid #c9a776;
+  background:
+    radial-gradient(ellipse 64% 62% at 28% 36%, rgba(236, 186, 112, 0.1) 0%, transparent 72%),
+    linear-gradient(166deg, #181a20 0%, #0d0e12 70%);
+  box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.75), 0 18px 40px -14px rgba(0, 0, 0, 0.9);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.24s ease, transform 0.24s ease;
+  outline: none;
+}
+
+.ae-unreal-bench:hover,
+.ae-unreal-bench:focus-visible {
+  border-color: rgba(226, 188, 128, 0.74);
+  transform: translateY(-2px);
+}
+
+.ae-unreal-bench.is-selected {
+  border-color: #df2238;
+}
+
+.ae-unreal-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  width: 100%;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .ae-unreal-split {
+    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  }
+}
+
+.ae-unreal-emblem-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.ae-unreal-turbine-ring {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #c9a776;
+  background: radial-gradient(circle at 40% 35%, #232630 0%, #0e1015 76%);
+  box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.9), 0 10px 24px -8px rgba(0, 0, 0, 0.86);
+}
+
+.ae-unreal-hero-svg {
+  width: 64px;
+  height: 64px;
+}
+
+.ae-unreal-plaque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border-top: 1px solid rgba(212, 174, 114, 0.44);
+  background: linear-gradient(180deg, rgba(64, 49, 32, 0.42) 0%, rgba(22, 18, 14, 0.88) 100%);
+}
+
+/* Blueprint Material Study Sheet inside Workshop */
+.ae-blueprint-study {
+  position: relative;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(196, 162, 114, 0.26);
+  background: linear-gradient(172deg, #12151d 0%, #0b0d12 100%);
+  box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.7);
+}
+
+.ae-blueprint-tack {
+  position: absolute;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c41e37;
+}
+
+.ae-blueprint-tack--l { left: 8px; }
+.ae-blueprint-tack--r { right: 8px; }
+
+.ae-blueprint-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #c9a776;
+  margin-bottom: 0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.ae-blueprint-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ae-blueprint-caption {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.48;
+  color: #b0aba5;
+}
+
+.ae-creative-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ae-creative-stack-header {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #c9a776;
+  padding-left: 0.7rem;
+  border-left: 2px solid #b58d54;
+}
+
+.ae-mount--studio-secondary .ae-mount-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.95rem;
+  min-height: 92px;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid #c9a776;
+}
+
+.ae-mount--studio-secondary .ae-emblem-cradle {
+  width: 56px;
+  height: 56px;
+}
+
+.ae-mount--studio-secondary .ae-emblem-svg {
+  width: 30px;
+  height: 30px;
+}
+
+.ae-mount--studio-secondary .ae-nameplate {
+  border-top: 0;
+  border-left: 1px solid rgba(212, 174, 114, 0.28);
+  padding: 0.35rem 0 0.35rem 0.75rem;
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 06 / BAY 05 — THE OPERATIONS VAULT
+   -------------------------------------------------------------------------- */
+.ae-vault-compartment {
+  position: relative;
+  height: 100%;
+  padding: 1.25rem 1.05rem;
+  border: 1px solid rgba(196, 162, 114, 0.28);
+  background: linear-gradient(180deg, #0b0b0e 0%, #131318 60%, #0b0b0e 100%);
+  box-shadow: inset 0 22px 44px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(212, 174, 114, 0.22);
+}
+
+.ae-vault-compartment.is-deploy-vault {
+  border-top: 3px solid #59606d;
+}
+
+.ae-vault-compartment.is-data-vault {
+  border-top: 3px solid #967751;
+}
+
+.ae-vault-compartment.is-utility-vault {
+  border-top: 3px solid #72685b;
+}
+
+.ae-vault-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 1px solid rgba(196, 162, 114, 0.24);
+}
+
+.ae-vault-index {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #c9a776;
+}
+
+.ae-vault-title {
+  margin: 0;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: #f0e7dc;
+}
+
+.ae-vault-plates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ae-mount--vault-compartment .ae-mount-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 82px;
+  padding: 0.7rem 0.85rem;
+  background: linear-gradient(166deg, #17181f 0%, #0e0f14 75%);
+}
+
+.ae-mount--vault-compartment .ae-emblem-cradle {
+  width: 50px;
+  height: 50px;
+}
+
+.ae-mount--vault-compartment .ae-emblem-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ae-mount--vault-compartment .ae-nameplate {
+  border-top: 0;
+  border-left: 1px solid rgba(212, 174, 114, 0.28);
+  padding: 0.25rem 0 0.25rem 0.72rem;
+  background: transparent;
+}
+
+.ae-ops-ledger {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(196, 162, 114, 0.26);
+  border-left: 3px solid #b58d54;
+  background: rgba(13, 13, 17, 0.92);
+}
+
+.ae-ops-ledger-code {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #c9a776;
+  margin-bottom: 0.32rem;
+}
+
+.ae-ops-ledger-copy {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.975rem;
+  line-height: 1.58;
+  color: #bcb5ae;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 07 / BAY 06 — ENGINEERING DISCIPLINES (2-COL X 5-ROW PLAQUES)
+   -------------------------------------------------------------------------- */
+.ae-disciplines-grid {
+  gap: clamp(1.25rem, 1.8vw, 1.75rem);
+}
+
+.ae-skill-plaque {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.ae-skill-shadow {
+  position: absolute;
+  inset: 6px -4px -8px 5px;
+  background: radial-gradient(ellipse 88% 72% at 50% 62%, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.34) 64%, transparent 90%);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.24s ease;
+}
+
+.ae-skill-plate-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 158px;
+  padding: 1.25rem 1.45rem;
+  border: 1px solid rgba(186, 192, 202, 0.3);
+  border-left: 4px solid rgba(201, 167, 118, 0.65);
+  background: linear-gradient(155deg, #21242d 0%, #14161d 58%, #0c0e13 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -10px 20px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle construction diversity across plaques while preserving a single system */
+.ae-skill-plaque--fluted .ae-skill-plate-body {
+  border-left: 4px solid #8a94a6;
+  border-top: 2px solid rgba(201, 167, 118, 0.5);
+}
+
+.ae-skill-plaque--recessed .ae-skill-plate-body {
+  background:
+    radial-gradient(circle 90px at 8% 50%, rgba(196, 162, 114, 0.08), transparent 72%),
+    linear-gradient(160deg, #1b1d25 0%, #101218 65%, #090a0e 100%);
+}
+
+.ae-skill-plaque--beveled .ae-skill-plate-body {
+  border-right: 3px solid rgba(201, 167, 118, 0.42);
+}
+
+.ae-skill-plaque:hover .ae-skill-plate-body,
+.ae-skill-plaque:focus-visible .ae-skill-plate-body {
+  border-color: rgba(212, 174, 114, 0.72);
+  transform: translateY(-2px);
+}
+
+.ae-skill-plaque:hover .ae-skill-shadow,
+.ae-skill-plaque:focus-visible .ae-skill-shadow {
+  transform: translate(3px, 4px);
+}
+
+.ae-skill-plaque.is-connected .ae-skill-plate-body {
+  border-color: rgba(201, 167, 118, 0.78);
+}
+
+.ae-skill-plaque.is-selected .ae-skill-plate-body {
+  border-color: #df2238;
+  border-left-color: #df2238;
+  background: linear-gradient(155deg, #2a181e 0%, #17141a 60%, #0e0e13 100%);
+}
+
+.ae-skill-left-medallion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.ae-skill-num {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #c9a776;
+}
+
+.ae-skill-plaque.is-selected .ae-skill-num {
+  color: #df2238;
+}
+
+.ae-skill-sigil-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(196, 162, 114, 0.38);
+  background: radial-gradient(circle at 38% 32%, #292d38 0%, #111318 76%);
+  color: #d7dde6;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
+}
+
+.ae-skill-sigil-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ae-skill-right-content {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ae-skill-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.ae-skill-title {
+  margin: 0;
+  font-family: var(--font-forge-heading), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.3125rem, 1.55vw, 1.625rem);
+  line-height: 1.2;
+  color: #f3ece2;
+}
+
+.ae-skill-tag {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #c2a275;
+}
+
+.ae-skill-summary {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.55;
+  color: #c2bbb4;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCK 10 — NON-REFLOWING INSPECTION DRAWER (DESKTOP SIDE / MOBILE SHEET)
+   -------------------------------------------------------------------------- */
+.ae-drawer {
+  position: fixed;
+  top: 5rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: clamp(360px, 28vw, 440px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(196, 162, 114, 0.46);
+  border-left: 3px solid #df2238;
+  background: linear-gradient(180deg, rgba(19, 18, 22, 0.98) 0%, rgba(9, 10, 13, 0.99) 100%);
+  box-shadow: -18px 24px 56px rgba(0, 0, 0, 0.92);
+  animation: aeDrawerEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ae-drawer-crimson-bar {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #df2238 0%, #c9a776 58%, transparent 100%);
+}
+
+.ae-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1.15rem 1.25rem 0.95rem;
+  border-bottom: 1px solid rgba(196, 162, 114, 0.22);
+}
+
+.ae-drawer-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ae-drawer-emblem {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(196, 162, 114, 0.36);
+  background: #17181f;
+  flex-shrink: 0;
+}
+
+.ae-drawer-kicker {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: #c9a776;
+  margin-bottom: 0.16rem;
+}
+
+.ae-drawer-title {
+  margin: 0;
+  font-family: var(--font-forge-cinema), 'Oswald', sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: #f4ece2;
+}
+
+.ae-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem 0.72rem;
+  border: 1px solid rgba(196, 162, 114, 0.34);
+  background: rgba(24, 20, 22, 0.92);
+  color: #ebe1d6;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ae-drawer-close:hover,
+.ae-drawer-close:focus-visible {
+  border-color: #df2238;
+  color: #ffffff;
+  outline: none;
+}
+
+.ae-drawer-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.ae-drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.ae-drawer-section-label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: #c9a776;
+}
+
+.ae-drawer-copy {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: #dcd4cc;
+}
+
+.ae-drawer-edge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ae-drawer-edge-card {
+  padding: 0.65rem 0.78rem;
+  border: 1px solid rgba(196, 162, 114, 0.24);
+  border-left: 2px solid #df2238;
+  background: rgba(22, 18, 21, 0.78);
+}
+
+.ae-drawer-edge-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.ae-drawer-edge-type {
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #e6c697;
+}
+
+.ae-drawer-peer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 32px;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid rgba(223, 34, 56, 0.42);
+  background: rgba(196, 30, 55, 0.14);
+  color: #f4d6da;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.ae-drawer-peer-btn:hover {
+  border-color: #df2238;
+  background: rgba(196, 30, 55, 0.28);
+}
+
+.ae-drawer-edge-explain {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #c2bbb3;
+}
+
+.ae-drawer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ae-drawer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgba(196, 162, 114, 0.28);
+  background: rgba(20, 20, 25, 0.9);
+  color: #ede4d8;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.ae-drawer-chip:hover {
+  border-color: #df2238;
+}
+
+.ae-drawer-chip-num {
+  color: #c9a776;
+  font-weight: 700;
+}
+
+.ae-drawer-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ae-drawer-project-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(196, 162, 114, 0.24);
+  background: rgba(15, 16, 20, 0.9);
+}
+
+.ae-drawer-project-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.ae-drawer-project-title {
+  font-family: var(--font-forge-heading), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f3ebe1;
+}
+
+.ae-drawer-project-tag {
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.85rem;
+  color: #aba39b;
+}
+
+.ae-drawer-project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 38px;
+  padding: 0.28rem 0.62rem;
+  border: 1px solid rgba(196, 162, 114, 0.38);
+  color: #ead3ae;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.72rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.ae-drawer-project-link:hover {
+  border-color: #df2238;
+  color: #ffffff;
+}
+
+.ae-drawer-muted-note {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 0.92rem;
+  color: #9e968f;
+}
+
+.ae-drawer-official-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid rgba(223, 34, 56, 0.5);
+  background: rgba(181, 24, 45, 0.14);
+  color: #f6efe7;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.ae-drawer-official-btn:hover {
+  background: rgba(181, 24, 45, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   FOOTER & RESPONSIVE BREAKPOINTS (1024-1399, 768-1023, <768)
+   -------------------------------------------------------------------------- */
+.ae-armory-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(3rem, 5.5vw, 4.5rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(196, 162, 114, 0.24);
+}
+
+.ae-footer-kicker {
+  display: block;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: #c9a776;
+  margin-bottom: 0.25rem;
+}
+
+.ae-footer-copy {
+  margin: 0;
+  font-family: var(--font-forge-body), sans-serif;
+  font-size: 1rem;
+  color: #bcb5ae;
+}
+
+.ae-footer-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+@media (max-width: 767px) {
+  .ae-nav-rail {
+    position: relative;
+    top: 0;
+  }
+
+  .ae-gallery-lights-bar,
+  .ae-pin-socket,
+  .ae-thread-overlay,
+  .ae-pin-anchor {
+    display: none;
+  }
+
+  .ae-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 80vh;
+    border-left: 1px solid rgba(196, 162, 114, 0.46);
+    border-top: 3px solid #df2238;
+  }
+
+  .ae-skill-plate-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    min-height: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   AMBIENT MOTION, IRREGULAR COPRIME TUNGSTEN FLICKER & OFFSCREEN PAUSE
+   -------------------------------------------------------------------------- */
+@keyframes aeLampGlow {
+  0% { opacity: 0.76; }
+  100% { opacity: 0.98; }
+}
+
+@keyframes aeFlickerLeft {
+  0%, 38%, 41.2%, 71%, 74%, 100% { opacity: 1; }
+  39.2% { opacity: 0.945; }
+  40.1% { opacity: 0.985; }
+  72.1% { opacity: 0.955; }
+  73% { opacity: 0.975; }
+}
+
+@keyframes aeFlickerCenter {
+  0%, 24%, 27%, 58%, 61.5%, 88%, 90.2%, 100% { opacity: 1; }
+  25.1% { opacity: 0.95; }
+  26% { opacity: 0.982; }
+  59.3% { opacity: 0.942; }
+  60.4% { opacity: 0.975; }
+  89% { opacity: 0.96; }
+}
+
+@keyframes aeFlickerRight {
+  0%, 16%, 18.6%, 49%, 52%, 82%, 84.5%, 100% { opacity: 1; }
+  17.1% { opacity: 0.952; }
+  17.9% { opacity: 0.984; }
+  50.2% { opacity: 0.944; }
+  51.1% { opacity: 0.98; }
+  83.2% { opacity: 0.96; }
+}
+
+@keyframes aeThreadPluck {
+  0% { stroke-width: 1.6; }
+  35% { stroke-width: 2.5; }
+  70% { stroke-width: 1.95; }
+  100% { stroke-width: 2.1; }
+}
+
+@keyframes aeDustA {
+  0%, 100% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  30%, 70% { opacity: 0.34; }
+  50% { transform: translate3d(8px, -11px, 0); }
+}
+
+@keyframes aeDustB {
+  0%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  35%, 65% { opacity: 0.28; }
+  50% { transform: translate3d(-7px, 10px, 0); }
+}
+
+@keyframes aeDrawerEnter {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.ae-section.is-offscreen .ae-fixture-bulb,
+.ae-section.is-offscreen .ae-g-lamp-bulb,
+.ae-section.is-offscreen .ae-g-lamp-cone,
+.ae-section.is-offscreen .ae-dust {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ae-section *,
+  .ae-fixture-bulb,
+  .ae-g-lamp-bulb,
+  .ae-g-lamp-cone,
+  .ae-dust,
+  .ae-drawer {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ae-parallax-bg {
+    transform: none !important;
+  }
+
+  .ae-dust-field {
+    display: none;
+  }
+}

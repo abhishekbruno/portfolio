@@ -1,152 +1,233 @@
 import * as THREE from 'three';
 
 /**
- * Pure X/Y Bidirectional Trackball & Idle Showcase Controller for the AB Amulet.
+ * Single-Quaternion 3-Axis Tumbling & Physical Inertia Controller for the AB Amulet.
  *
- * Design guarantees:
- * - Zero revolution / zero orbital translation: rotates strictly around medallion's (0, 0, 0) center.
- * - Full 360° gimbal-lock-free bidirectional X and Y rotation via normalized quaternions:
- *     • Horizontal drag -> World Y (+Y / -Y), inspecting front, edge sidewalls & reverse.
- *     • Vertical drag -> World X (+X / -X), operating simultaneously with Y drag.
- * - Frame-rate-independent delta-time inertia damping (rad/sec).
- * - Smooth orientation-preserving idle motion:
- *     • Slowly reveals front & reverse engraved faces while gliding past edge-on angles.
- *     • Gentle breathing pitch around the medallion's horizontal equatorial axis (zero Z-pinwheel roll).
- *     • Blends smoothly back from any user-left orientation without resetting.
+ * Motion States:
+ * - IDLE_TUMBLE:   Smooth, non-repeating 3-axis (X/Y/Z) unstable tumbling via
+ *                  incommensurate low-frequency harmonic modulation.
+ * - DRAGGING:      Direct 360° world-X/Y pointer manipulation with timestamped
+ *                  smoothed velocity estimation (mouse & touch via Pointer Events).
+ * - MOMENTUM:      Preserves exact release orientation and transfers drag velocity
+ *                  into 3D angular velocity with frame-rate-independent exponential damping.
+ * - BLEND_TO_IDLE: Smoothly blends decaying momentum back into the idle tumbling
+ *                  angular-velocity field without ever resetting orientation.
+ * - RESETTING:     Explicit user-triggered (RESET button / double-click) slerp back
+ *                  to canonical resting orientation, then resumes IDLE_TUMBLE.
  */
-export function createEmblemControls(emblemGroup, domElement) {
+const MotionState = {
+  IDLE_TUMBLE: 'IDLE_TUMBLE',
+  DRAGGING: 'DRAGGING',
+  MOMENTUM: 'MOMENTUM',
+  BLEND_TO_IDLE: 'BLEND_TO_IDLE',
+  RESETTING: 'RESETTING'
+};
+
+export function createEmblemControls(emblemGroup, domElement, { reducedMotion = false } = {}) {
   let isEnabled = false;
-  let isDragging = false;
+  let state = MotionState.IDLE_TUMBLE;
+  let activePointerId = null;
+
+  // Pointer tracking & smoothed velocity estimation
   let lastPointerX = 0;
   let lastPointerY = 0;
   let lastMoveTime = performance.now();
-  let lastInteractionTime = performance.now();
+  let dragVelX = 0;
+  let dragVelY = 0;
 
-  // Angular velocities in radians/second
-  let velX = 0;
-  let velY = 0;
-  const MAX_ANGULAR_VEL = 9.0; // rad/s cap
-  const ROTATE_SPEED = 0.0058; // rad/px
-  const DAMPING_RATE = 4.2;    // exponential decay/s
+  const ROTATE_SPEED = 0.0062;     // rad / px
+  const MAX_ANGULAR_VEL = 11.5;    // rad / s cap
+  const FRICTION_DAMPING = 2.05;   // exponential decay rate (heavy metal feel)
+  const MOMENTUM_HANDOFF = 0.36;   // rad / s threshold to begin blending into idle
+  const IDLE_BLEND_RATE = 1.65;    // 1/s velocity-field blend rate
+  const STATIONARY_CUTOFF_MS = 95; // stationary release produces zero artificial kick
 
-  // Smooth Reset Tweening State (explicit user double-click or RESET button only)
-  let isResetting = false;
+  // Authoritative 3-component angular velocity vector (rad/s in world space)
+  const angularVelocity = new THREE.Vector3(0.06, 0.14, 0.02);
+  const targetIdleVel = new THREE.Vector3();
+
+  // Continuous deterministic time accumulator for non-repeating 3-axis idle tumbling
+  let idleTime = 0;
+  let blendElapsed = 0;
+
+  // Explicit Reset Tweening State (RESET button or double-click ONLY)
   let resetProgress = 1.0;
-  const RESET_DURATION = 0.65; // seconds
+  const RESET_DURATION = 0.65;
   const qResetStart = new THREE.Quaternion();
   const qResetTarget = new THREE.Quaternion();
   const baseQuaternion = new THREE.Quaternion();
 
-  // Idle blend & phase clock
-  let idleBlend = 0;
-  let idleClock = 0;
-
-  // Pre-allocated math objects (0 per-frame GC allocations)
+  // Pre-allocated math objects (zero per-frame allocations)
   const qDelta = new THREE.Quaternion();
   const qY = new THREE.Quaternion();
   const qX = new THREE.Quaternion();
-  const qIdleY = new THREE.Quaternion();
-  const qIdleP = new THREE.Quaternion();
   const axisX = new THREE.Vector3(1, 0, 0);
   const axisY = new THREE.Vector3(0, 1, 0);
-  const faceZ = new THREE.Vector3(0, 0, 1);
-  const pitchAxis = new THREE.Vector3();
+  const rotAxis = new THREE.Vector3();
 
-  // ─── Pointer & Touch Handlers ───
-  const startDrag = (clientX, clientY) => {
+  let prevBodyUserSelect = '';
+
+  const lockUserSelect = () => {
+    if (typeof document !== 'undefined' && document.body) {
+      prevBodyUserSelect = document.body.style.userSelect;
+      document.body.style.userSelect = 'none';
+    }
+  };
+
+  const restoreUserSelect = () => {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.style.userSelect = prevBodyUserSelect;
+    }
+  };
+
+  /**
+   * Deterministic, non-repeating 3-axis idle angular velocity field.
+   * Uses incommensurate frequencies so the medallion never falls into a short
+   * mechanical loop while occasionally exposing front, reverse, and sidewalls.
+   */
+  const computeIdleTargetVelocity = (t, out) => {
+    if (reducedMotion) {
+      return out.set(0, 0, 0);
+    }
+    const wy =
+      0.16 * Math.sin(t * 0.23 + 0.4) +
+      0.11 * Math.cos(t * 0.41 + 1.7) +
+      0.06 * Math.sin(t * 0.67 + 2.9);
+
+    const wx =
+      0.12 * Math.cos(t * 0.29 + 0.9) +
+      0.08 * Math.sin(t * 0.53 + 2.1) +
+      0.04 * Math.cos(t * 0.79 + 0.3);
+
+    const wz =
+      0.055 * Math.sin(t * 0.19 + 1.3) +
+      0.035 * Math.cos(t * 0.47 + 2.6);
+
+    return out.set(wx, wy, wz);
+  };
+
+  // ─── Pointer Manipulation ───
+  const finishDrag = (isCancel = false) => {
+    if (state !== MotionState.DRAGGING) return;
+
+    if (activePointerId !== null) {
+      try {
+        if (domElement.hasPointerCapture?.(activePointerId)) {
+          domElement.releasePointerCapture(activePointerId);
+        }
+      } catch {
+        // Ignore if capture was already released by browser
+      }
+      activePointerId = null;
+    }
+
+    restoreUserSelect();
+    domElement.style.cursor = isEnabled ? 'grab' : 'default';
+
+    const now = performance.now();
+    const isStationary = isCancel || now - lastMoveTime > STATIONARY_CUTOFF_MS;
+
+    if (isStationary) {
+      dragVelX = 0;
+      dragVelY = 0;
+      angularVelocity.set(0, 0, 0);
+      blendElapsed = 0;
+      state = MotionState.BLEND_TO_IDLE;
+      return;
+    }
+
+    // Transfer smoothed pointer drag velocity directly into 3D angular velocity
+    angularVelocity.set(dragVelX, dragVelY, 0);
+    const speed = angularVelocity.length();
+    if (speed > MOMENTUM_HANDOFF) {
+      state = MotionState.MOMENTUM;
+    } else if (speed > 0.001) {
+      blendElapsed = 0;
+      state = MotionState.BLEND_TO_IDLE;
+    } else {
+      angularVelocity.set(0, 0, 0);
+      blendElapsed = 0;
+      state = MotionState.BLEND_TO_IDLE;
+    }
+  };
+
+  const onPointerDown = (e) => {
     if (!isEnabled) return;
-    isDragging = true;
-    isResetting = false;
-    lastPointerX = clientX;
-    lastPointerY = clientY;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+    activePointerId = e.pointerId;
+    try {
+      domElement.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointer
+    }
+
+    state = MotionState.DRAGGING;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
     lastMoveTime = performance.now();
-    lastInteractionTime = lastMoveTime;
-    velX = 0;
-    velY = 0;
-    idleBlend = 0;
+    dragVelX = 0;
+    dragVelY = 0;
+    angularVelocity.set(0, 0, 0);
+    lockUserSelect();
     domElement.style.cursor = 'grabbing';
   };
 
-  const moveDrag = (clientX, clientY) => {
-    if (!isDragging || !isEnabled) return;
+  const onPointerMove = (e) => {
+    if (state !== MotionState.DRAGGING || !isEnabled) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
 
     const now = performance.now();
-    const dtMove = Math.max((now - lastMoveTime) / 1000, 0.006);
-    const deltaX = clientX - lastPointerX;
-    const deltaY = clientY - lastPointerY;
+    const dtMove = Math.max((now - lastMoveTime) / 1000, 0.004);
+    const deltaX = e.clientX - lastPointerX;
+    const deltaY = e.clientY - lastPointerY;
 
-    lastPointerX = clientX;
-    lastPointerY = clientY;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
     lastMoveTime = now;
-    lastInteractionTime = now;
 
-    // Simultaneous bidirectional World X & Y rotation
+    if (deltaX === 0 && deltaY === 0) return;
+
+    // Immediate world-space X & Y rotation preserving current orientation (full 360°)
     const angleY = deltaX * ROTATE_SPEED;
     const angleX = deltaY * ROTATE_SPEED;
 
     qY.setFromAxisAngle(axisY, angleY);
     qX.setFromAxisAngle(axisX, angleX);
     qDelta.multiplyQuaternions(qY, qX);
-
     emblemGroup.quaternion.premultiply(qDelta).normalize();
 
-    // Instantaneous angular velocity smoothed cleanly for inertia
+    // Smooth angular velocity estimate to avoid pointer-sample spikes
     const instVelY = THREE.MathUtils.clamp(angleY / dtMove, -MAX_ANGULAR_VEL, MAX_ANGULAR_VEL);
     const instVelX = THREE.MathUtils.clamp(angleX / dtMove, -MAX_ANGULAR_VEL, MAX_ANGULAR_VEL);
-    velY = velY * 0.35 + instVelY * 0.65;
-    velX = velX * 0.35 + instVelX * 0.65;
+    const alpha = 1 - Math.exp(-dtMove * 28);
+    dragVelX = THREE.MathUtils.lerp(dragVelX, instVelX, alpha);
+    dragVelY = THREE.MathUtils.lerp(dragVelY, instVelY, alpha);
   };
 
-  const endDrag = () => {
-    if (!isDragging) return;
-    isDragging = false;
-    const now = performance.now();
-    // If pointer paused stationary for >85ms before release, drop residual inertia cleanly
-    if (now - lastMoveTime > 85) {
-      velX = 0;
-      velY = 0;
-    }
-    lastInteractionTime = now;
-    domElement.style.cursor = isEnabled ? 'grab' : 'default';
+  const onPointerUp = (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    finishDrag(false);
   };
 
-  const onPointerDown = (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    startDrag(e.clientX, e.clientY);
+  const onPointerCancel = (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    finishDrag(true);
   };
 
-  const onPointerMove = (e) => {
-    moveDrag(e.clientX, e.clientY);
-  };
-
-  const onPointerUp = () => {
-    endDrag();
-  };
-
-  const onTouchStart = (e) => {
-    if (!isEnabled || e.touches.length === 0) return;
-    startDrag(e.touches[0].clientX, e.touches[0].clientY);
-  };
-
-  const onTouchMove = (e) => {
-    if (!isEnabled || e.touches.length === 0) return;
-    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-  };
-
-  const onTouchEnd = (e) => {
-    if (e.touches.length === 0) endDrag();
+  const onWindowBlur = () => {
+    finishDrag(true);
   };
 
   const resetToCanonical = () => {
     if (!isEnabled) return;
-    isResetting = true;
+    state = MotionState.RESETTING;
     resetProgress = 0;
     qResetStart.copy(emblemGroup.quaternion);
     qResetTarget.copy(baseQuaternion);
-    velX = 0;
-    velY = 0;
-    idleBlend = 0;
-    lastInteractionTime = performance.now();
+    angularVelocity.set(0, 0, 0);
+    dragVelX = 0;
+    dragVelY = 0;
   };
 
   const onDoubleClick = (e) => {
@@ -160,112 +241,99 @@ export function createEmblemControls(emblemGroup, domElement) {
   domElement.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerup', onPointerUp, { passive: true });
-  window.addEventListener('pointercancel', onPointerUp, { passive: true });
-
-  domElement.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('touchend', onTouchEnd, { passive: true });
-
+  window.addEventListener('pointercancel', onPointerCancel, { passive: true });
+  window.addEventListener('blur', onWindowBlur);
   domElement.addEventListener('dblclick', onDoubleClick);
 
-  // ─── Frame-Rate-Independent Delta-Time Update ───
-  const update = (delta) => {
-    if (!isEnabled || delta <= 0) return;
+  // ─── Single Authoritative Quaternion Integration Loop ───
+  const update = (rawDelta) => {
+    if (!isEnabled || rawDelta <= 0) return;
 
-    const now = performance.now();
-    const timeSinceInteraction = (now - lastInteractionTime) / 1000;
+    // Clamp extreme delta after tab inactivity
+    const delta = Math.min(rawDelta, 0.05);
 
-    // 1. Explicit Smooth Reset Tween
-    if (isResetting) {
+    if (state === MotionState.DRAGGING) {
+      return;
+    }
+
+    if (state === MotionState.RESETTING) {
       resetProgress += delta / RESET_DURATION;
       if (resetProgress >= 1.0) {
         resetProgress = 1.0;
-        isResetting = false;
-        lastInteractionTime = now;
+        emblemGroup.quaternion.copy(qResetTarget);
+        angularVelocity.set(0, 0, 0);
+        blendElapsed = 0;
+        state = MotionState.BLEND_TO_IDLE;
+        return;
       }
       const ease = 1 - Math.pow(1 - resetProgress, 3);
       emblemGroup.quaternion.slerpQuaternions(qResetStart, qResetTarget, ease);
       return;
     }
 
-    // 2. Angular Inertia Phase (smooth X & Y decay using delta seconds)
-    const speedSq = velX * velX + velY * velY;
-    if (!isDragging && speedSq > 0.0001) {
-      qY.setFromAxisAngle(axisY, velY * delta);
-      qX.setFromAxisAngle(axisX, velX * delta);
-      qDelta.multiplyQuaternions(qY, qX);
-      emblemGroup.quaternion.premultiply(qDelta).normalize();
+    idleTime += delta;
+    computeIdleTargetVelocity(idleTime, targetIdleVel);
 
-      const decay = Math.exp(-DAMPING_RATE * delta);
-      velX *= decay;
-      velY *= decay;
-      idleBlend = 0;
-      return;
-    }
+    if (state === MotionState.MOMENTUM) {
+      const damping = Math.exp(-FRICTION_DAMPING * delta);
+      angularVelocity.multiplyScalar(damping);
 
-    if (!isDragging && speedSq <= 0.0001) {
-      velX = 0;
-      velY = 0;
-    }
-
-    // 3. Autonomous Idle X/Y Showcase (preserves user orientation, zero edge stalling)
-    if (!isDragging && timeSinceInteraction > 1.35) {
-      idleBlend = Math.min(1.0, idleBlend + delta / 1.4);
-      idleClock += delta * idleBlend;
-
-      // Sense medallion face normal to slow on front/back faces and glide smoothly past edge-on
-      faceZ.set(0, 0, 1).applyQuaternion(emblemGroup.quaternion);
-      const absFaceCos = Math.abs(faceZ.z);
-      const edgeFactor = Math.pow(1 - absFaceCos, 2.0);
-      const yawRate = (0.14 + edgeFactor * 0.58) * idleBlend;
-
-      // Rotate pitch around medallion's horizontal equatorial axis (prevents Z-pinwheel roll drift)
-      pitchAxis.crossVectors(axisY, faceZ);
-      if (pitchAxis.lengthSq() < 0.0001) {
-        pitchAxis.copy(axisX);
-      } else {
-        pitchAxis.normalize();
+      if (angularVelocity.length() <= MOMENTUM_HANDOFF) {
+        blendElapsed = 0;
+        state = MotionState.BLEND_TO_IDLE;
       }
-      const pitchRate = Math.sin(idleClock * 0.65) * 0.11 * idleBlend;
+    } else if (state === MotionState.BLEND_TO_IDLE) {
+      blendElapsed += delta;
+      const blendAlpha = 1 - Math.exp(-IDLE_BLEND_RATE * delta);
+      angularVelocity.lerp(targetIdleVel, blendAlpha);
 
-      qIdleY.setFromAxisAngle(axisY, yawRate * delta);
-      qIdleP.setFromAxisAngle(pitchAxis, pitchRate * delta);
-      qDelta.multiplyQuaternions(qIdleY, qIdleP);
+      if (blendElapsed > 1.4 && angularVelocity.distanceTo(targetIdleVel) < 0.015) {
+        state = MotionState.IDLE_TUMBLE;
+      }
+    } else {
+      // IDLE_TUMBLE: follow smoothly modulated 3-axis target velocity
+      const followAlpha = 1 - Math.exp(-3.0 * delta);
+      angularVelocity.lerp(targetIdleVel, followAlpha);
+    }
+
+    // Integrate 3-component angular velocity onto the single authoritative quaternion
+    const speed = angularVelocity.length();
+    if (speed > 1e-5) {
+      rotAxis.copy(angularVelocity).divideScalar(speed);
+      qDelta.setFromAxisAngle(rotAxis, speed * delta);
       emblemGroup.quaternion.premultiply(qDelta).normalize();
     }
   };
 
   const dispose = () => {
+    restoreUserSelect();
     domElement.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
-    window.removeEventListener('pointercancel', onPointerUp);
-
-    domElement.removeEventListener('touchstart', onTouchStart);
-    window.removeEventListener('touchmove', onTouchMove);
-    window.removeEventListener('touchend', onTouchEnd);
-
+    window.removeEventListener('pointercancel', onPointerCancel);
+    window.removeEventListener('blur', onWindowBlur);
     domElement.removeEventListener('dblclick', onDoubleClick);
   };
 
   return {
-    update,
-    resetToCanonical,
-    dispose,
-    setBaseQuaternion: (q) => {
-      baseQuaternion.copy(q);
+    setEnabled: (val) => {
+      isEnabled = val;
+      if (!val && state === MotionState.DRAGGING) {
+        finishDrag(true);
+      }
+      domElement.style.cursor = val ? 'grab' : 'default';
     },
     syncAfterHandoff: () => {
-      velX = 0;
-      velY = 0;
-      idleBlend = 0;
-      idleClock = 0;
-      isResetting = false;
-      lastInteractionTime = performance.now();
+      // Preserve exact handoff quaternion and enter smooth idle blend
+      angularVelocity.set(0.04, 0.12, 0.02);
+      blendElapsed = 0;
+      state = MotionState.BLEND_TO_IDLE;
     },
-    setEnabled: (val) => {
-      isEnabled = Boolean(val);
-      domElement.style.cursor = isEnabled ? 'grab' : 'default';
-    }
+    setBaseQuaternion: (quat) => {
+      baseQuaternion.copy(quat);
+    },
+    resetToCanonical,
+    update,
+    dispose
   };
 }
