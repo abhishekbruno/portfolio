@@ -13,7 +13,7 @@ import './molecularInstrument/molecularInstrument.css';
 
 const MolecularInstrumentCanvas = lazy(() => import('./molecularInstrument/MolecularInstrumentCanvas'));
 
-const FALLBACK_WEBP_SRC = '/molecular-instrument/molecular_instrument_fallback.webp';
+const FALLBACK_WEBP_SRC = `${import.meta.env.BASE_URL}molecular-instrument/molecular_instrument_fallback.webp`;
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;

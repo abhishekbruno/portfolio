@@ -1032,11 +1032,11 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
         img.src = src;
       });
     Promise.all([
-      loadImg('/medallion-blood/blood_albedo.webp'),
-      loadImg('/medallion-blood/blood_mask.webp'),
-      loadImg('/medallion-blood/blood_roughness.webp'),
-      loadImg('/medallion-blood/blood_wetness.webp'),
-      loadImg('/medallion-blood/blood_normal.webp'),
+      loadImg(`${import.meta.env.BASE_URL}medallion-blood/blood_albedo.webp`),
+      loadImg(`${import.meta.env.BASE_URL}medallion-blood/blood_mask.webp`),
+      loadImg(`${import.meta.env.BASE_URL}medallion-blood/blood_roughness.webp`),
+      loadImg(`${import.meta.env.BASE_URL}medallion-blood/blood_wetness.webp`),
+      loadImg(`${import.meta.env.BASE_URL}medallion-blood/blood_normal.webp`),
     ]).then(([alb, msk, rgh, wet, nrm]) => {
       if (!alb || !msk || !rgh || !wet) return;
       const sample = (im) => {

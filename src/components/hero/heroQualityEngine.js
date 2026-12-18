@@ -6,13 +6,15 @@
 export const HERO_QUALITY_TIERS = ['ultra', 'balanced', 'eco', 'static'];
 export const HERO_QUALITY_STORAGE_KEY = 'continental-hero-quality';
 
+const ENV_BASE = `${import.meta.env.BASE_URL}homepage-environment/`;
+
 export const HERO_QUALITY_CONFIG = {
   ultra: {
     id: 'ultra',
     label: 'ULTRA',
-    videoSrc: '/homepage-environment/hero_midnight_ultra.webm',
-    posterDesktop: '/homepage-environment/hero_midnight_static.webp',
-    posterMobile: '/homepage-environment/hero_midnight_static_mobile.webp',
+    videoSrc: `${ENV_BASE}hero_midnight_ultra.webm`,
+    posterDesktop: `${ENV_BASE}hero_midnight_static.webp`,
+    posterMobile: `${ENV_BASE}hero_midnight_static_mobile.webp`,
     dustCount: 44,
     enableParallax: true,
     enableVideo: true,
@@ -22,9 +24,9 @@ export const HERO_QUALITY_CONFIG = {
   balanced: {
     id: 'balanced',
     label: 'BALANCED',
-    videoSrc: '/homepage-environment/hero_midnight_balanced.webm',
-    posterDesktop: '/homepage-environment/hero_midnight_static.webp',
-    posterMobile: '/homepage-environment/hero_midnight_static_mobile.webp',
+    videoSrc: `${ENV_BASE}hero_midnight_balanced.webm`,
+    posterDesktop: `${ENV_BASE}hero_midnight_static.webp`,
+    posterMobile: `${ENV_BASE}hero_midnight_static_mobile.webp`,
     dustCount: 22,
     enableParallax: true,
     enableVideo: true,
@@ -34,9 +36,9 @@ export const HERO_QUALITY_CONFIG = {
   eco: {
     id: 'eco',
     label: 'ECO',
-    videoSrc: '/homepage-environment/hero_midnight_eco.webm',
-    posterDesktop: '/homepage-environment/hero_midnight_static.webp',
-    posterMobile: '/homepage-environment/hero_midnight_static_mobile.webp',
+    videoSrc: `${ENV_BASE}hero_midnight_eco.webm`,
+    posterDesktop: `${ENV_BASE}hero_midnight_static.webp`,
+    posterMobile: `${ENV_BASE}hero_midnight_static_mobile.webp`,
     dustCount: 0,
     enableParallax: false,
     enableVideo: true,
@@ -47,8 +49,8 @@ export const HERO_QUALITY_CONFIG = {
     id: 'static',
     label: 'STATIC',
     videoSrc: null,
-    posterDesktop: '/homepage-environment/hero_midnight_static.webp',
-    posterMobile: '/homepage-environment/hero_midnight_static_mobile.webp',
+    posterDesktop: `${ENV_BASE}hero_midnight_static.webp`,
+    posterMobile: `${ENV_BASE}hero_midnight_static_mobile.webp`,
     dustCount: 0,
     enableParallax: false,
     enableVideo: false,

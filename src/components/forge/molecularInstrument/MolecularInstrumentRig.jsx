@@ -6,8 +6,8 @@ import MolecularInstrumentLighting from './MolecularInstrumentLighting';
 import poseData from './molecularPoseData.json';
 import { computeRigidKabsch } from './molecularAlignmentMath';
 
-export const DESKTOP_INSTRUMENT_URL = '/models/molecular_alignment_instrument.glb';
-export const MOBILE_INSTRUMENT_URL = '/models/molecular_alignment_instrument_mobile.glb';
+export const DESKTOP_INSTRUMENT_URL = `${import.meta.env.BASE_URL}models/molecular_alignment_instrument.glb`;
+export const MOBILE_INSTRUMENT_URL = `${import.meta.env.BASE_URL}models/molecular_alignment_instrument_mobile.glb`;
 
 const REST_YAW = -0.32;
 const REST_PITCH = 0.04;

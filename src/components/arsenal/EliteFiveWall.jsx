@@ -212,8 +212,8 @@ export default function EliteFiveWall({
       <div className="ascii-bg-layer" aria-hidden="true">
         {!reducedMotion ? (
           <video
-            src="/ascii-armory/ascii_atmosphere_bg.webm"
-            poster="/ascii-armory/ascii_atmosphere_static.webp"
+            src={`${import.meta.env.BASE_URL}ascii-armory/ascii_atmosphere_bg.webm`}
+            poster={`${import.meta.env.BASE_URL}ascii-armory/ascii_atmosphere_static.webp`}
             autoPlay
             muted
             loop
@@ -223,7 +223,7 @@ export default function EliteFiveWall({
           />
         ) : (
           <img
-            src="/ascii-armory/ascii_atmosphere_static.webp"
+            src={`${import.meta.env.BASE_URL}ascii-armory/ascii_atmosphere_static.webp`}
             alt=""
             width={1280}
             height={720}
