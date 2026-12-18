@@ -72,44 +72,6 @@ export const ARSENAL_RELATIONSHIPS = [
     explanation: 'Container packaging isolates FastAPI application workers and Python dependency trees across environments.',
     projectId: null,
   },
-
-  // Bay 03 — The Intelligence Division pinned threads
-  {
-    id: 'rel-codex-mcp',
-    bay: 'intelligence',
-    sourceId: 'codex',
-    targetId: 'mcp',
-    relationshipType: 'Codex -> MCP Integration',
-    explanation: 'Agent commands are serialized over typed FastMCP JSON schemas inside Unreal Codex Bridge.',
-    projectId: 'unreal-codex-bridge',
-  },
-  {
-    id: 'rel-mcp-protocol',
-    bay: 'intelligence',
-    sourceId: 'mcp',
-    targetId: 'concept-protocol-bridging',
-    relationshipType: 'Protocol Bridging Pipeline',
-    explanation: 'FORGE generates, validates, and packages secure MCP connectors bridging external APIs cleanly.',
-    projectId: 'forge-ai-integration-platform',
-  },
-  {
-    id: 'rel-codex-agent',
-    bay: 'intelligence',
-    sourceId: 'codex',
-    targetId: 'concept-agent-orchestration',
-    relationshipType: 'Controlled Tool Orchestration',
-    explanation: 'Agent orchestration pairs local multi-model consensus (TRIAD) with deterministic MCP action harnesses.',
-    projectId: 'triad-desktop',
-  },
-  {
-    id: 'rel-uipath-automation',
-    bay: 'intelligence',
-    sourceId: 'uipath',
-    targetId: 'concept-automation-pipelines',
-    relationshipType: 'Enterprise Task Automation',
-    explanation: 'UiPath Studio orchestrates UI element extraction and cross-app synchronization in RPA Automation Workflows.',
-    projectId: 'rpa-uipath-automation',
-  },
 ];
 
 /**

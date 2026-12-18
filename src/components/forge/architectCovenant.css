@@ -1,227 +1,11 @@
 /* ==========================================================================
-   CHAPTER 02 — THE ARCHITECT'S PRIVATE STUDY
-   Scoped strictly to .op-study-*, .op-ch2-*, and .art-covenant-* so Chapters
-   01, 03, 04 and all other portfolio sections remain untouched.
+   CHAPTER 02 — THE ARCHITECT'S COVENANT
+   Scoped strictly to .op-ch2-* and .art-covenant-* so Chapters 01, 03, 04
+   and all other portfolio sections remain untouched.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. PRIVATE ARCHITECTURAL STUDY ROOM & BLACK MARBLE + WALNUT WRITING DESK
-   -------------------------------------------------------------------------- */
-.op-study-room {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 46% 52% at 67% 34%, rgba(62, 46, 34, 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 36% 48% at 14% 48%, rgba(114, 18, 32, 0.12) 0%, transparent 74%),
-    linear-gradient(125deg, #07080c 0%, #0d0e13 48%, #06070a 100%);
-}
-
-/* Remove inherited gridlines for Chapter 02 so study walls stay architectural */
-.op-study-room::before {
-  opacity: 0.055;
-}
-
-.op-study-wall,
-.op-study-midplane,
-.op-study-foreground {
-  position: absolute;
-  inset: -2% -3%;
-  pointer-events: none;
-}
-
-/* Layer 1: Dark oiled walnut wall bays, understated brass trim & distant alcove sconce */
-.op-study-cornice {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 11%;
-  background: linear-gradient(180deg, rgba(2, 3, 5, 0.88) 0%, rgba(10, 9, 12, 0.35) 75%, transparent 100%);
-  border-bottom: 1px solid rgba(182, 146, 102, 0.08);
-}
-
-.op-study-panel {
-  position: absolute;
-  top: 11%;
-  bottom: 42%;
-  border: 1px solid rgba(182, 146, 102, 0.055);
-  box-shadow:
-    inset 0 18px 36px rgba(0, 0, 0, 0.65),
-    inset 0 -16px 32px rgba(0, 0, 0, 0.55);
-}
-
-.op-study-panel--left {
-  left: 3%;
-  width: 31%;
-  background: linear-gradient(180deg, rgba(13, 12, 16, 0.72) 0%, rgba(8, 9, 12, 0.9) 100%);
-}
-
-.op-study-panel--center {
-  left: 37%;
-  width: 31%;
-  background: linear-gradient(180deg, rgba(16, 14, 18, 0.56) 0%, rgba(9, 10, 14, 0.84) 100%);
-}
-
-.op-study-panel--right {
-  left: 71%;
-  width: 26%;
-  background: linear-gradient(180deg, rgba(14, 13, 17, 0.66) 0%, rgba(8, 9, 12, 0.9) 100%);
-}
-
-.op-study-brass-inlay {
-  position: absolute;
-  left: 4.5%;
-  right: 4.5%;
-  top: 12.2%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(194, 157, 108, 0.14) 22%,
-    rgba(194, 157, 108, 0.24) 64%,
-    transparent 98%
-  );
-}
-
-/* Restrained architectural crimson sconce wash from rear-left gallery recess */
-.op-study-alcove-crimson {
-  position: absolute;
-  left: 26%;
-  top: 14%;
-  width: 34%;
-  height: 52%;
-  background: radial-gradient(
-    ellipse 58% 58% at 44% 48%,
-    rgba(168, 24, 42, 0.13) 0%,
-    rgba(104, 14, 24, 0.045) 48%,
-    transparent 76%
-  );
-  animation: studyCrimsonWash 11.5s ease-in-out infinite alternate;
-  will-change: opacity;
-}
-
-/* Layer 2: Upper-left-front warm architectural tungsten fall + physical study desk */
-.op-study-tungsten-beam {
-  position: absolute;
-  left: 34%;
-  top: 4%;
-  width: 58%;
-  height: 74%;
-  background: radial-gradient(
-    ellipse 56% 52% at 54% 38%,
-    rgba(226, 178, 114, 0.095) 0%,
-    rgba(154, 114, 68, 0.032) 48%,
-    transparent 78%
-  );
-  animation: studyTungstenBreathe 12.4s ease-in-out infinite alternate;
-  will-change: opacity, transform;
-}
-
-/* Continuous black veined marble & dark smoked walnut executive writing desk */
-.op-study-desk {
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  bottom: -2%;
-  height: 50%;
-  pointer-events: none;
-}
-
-.op-study-desk-marble {
-  position: absolute;
-  inset: 0;
-  /* Soft penumbra recession into far architectural wall — avoids flat CSS hairline */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.96) 30%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, rgba(0, 0, 0, 0.96) 30%, #000 100%);
-  background:
-    radial-gradient(ellipse 56% 68% at 66% 36%, rgba(30, 27, 29, 0.88) 0%, rgba(16, 16, 20, 0.72) 52%, rgba(9, 10, 14, 0.96) 100%),
-    linear-gradient(122deg, transparent 22%, rgba(212, 198, 176, 0.022) 23.2%, transparent 25%, transparent 57%, rgba(194, 174, 146, 0.018) 58%, transparent 60.5%),
-    linear-gradient(156deg, transparent 36%, rgba(255, 255, 255, 0.012) 36.8%, transparent 38.4%);
-}
-
-.op-study-desk-apron {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 12%;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent 4%,
-    rgba(64, 42, 28, 0.24) 24%,
-    rgba(138, 104, 70, 0.16) 64%,
-    rgba(58, 40, 28, 0.18) 84%,
-    transparent 96%
-  );
-  filter: blur(2px);
-}
-
-.op-study-desk-tungsten-pool {
-  position: absolute;
-  left: 42%;
-  top: 14%;
-  width: 48%;
-  height: 62%;
-  background: radial-gradient(
-    ellipse 62% 54% at 54% 48%,
-    rgba(216, 166, 104, 0.085) 0%,
-    rgba(130, 88, 46, 0.028) 52%,
-    transparent 78%
-  );
-}
-
-.op-study-desk-crimson-catch {
-  position: absolute;
-  left: 39%;
-  top: 22%;
-  width: 22%;
-  height: 44%;
-  background: radial-gradient(
-    ellipse 55% 58% at 48% 48%,
-    rgba(176, 24, 44, 0.095) 0%,
-    rgba(110, 14, 26, 0.03) 50%,
-    transparent 78%
-  );
-}
-
-/* Layer 3: Quiet left readability vignette & sparse ambient light dust */
-.op-study-foreground {
-  z-index: 2;
-  background:
-    linear-gradient(90deg, rgba(6, 7, 10, 0.56) 0%, rgba(6, 7, 10, 0.24) 36%, transparent 62%),
-    radial-gradient(ellipse 84% 88% at 58% 46%, transparent 48%, rgba(4, 5, 8, 0.58) 100%);
-}
-
-.op-study-dust {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.op-study-mote {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: rgba(238, 214, 178, 0.52);
-  box-shadow: 0 0 4px rgba(212, 166, 106, 0.28);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.op-study-mote--1 { left: 48%; top: 20%; animation: studyDustA 12.6s ease-in-out infinite; }
-.op-study-mote--2 { left: 66%; top: 16%; animation: studyDustB 14.2s ease-in-out infinite 1.8s; }
-.op-study-mote--3 { left: 56%; top: 34%; animation: studyDustA 11.4s ease-in-out infinite 3.4s; }
-.op-study-mote--4 { left: 78%; top: 28%; animation: studyDustB 13.1s ease-in-out infinite 0.9s; }
-.op-study-mote--5 { left: 61%; top: 44%; width: 1.5px; height: 1.5px; animation: studyDustA 10.8s ease-in-out infinite 4.5s; }
-
-/* --------------------------------------------------------------------------
-   2. THREE-REGION EDITORIAL COMPOSITION (LEFT MANIFESTO / RIGHT FOLIO / ARCHIVAL INSTRUMENT)
+   1. THREE-REGION EDITORIAL COMPOSITION (LEFT MANIFESTO / RIGHT FOLIO / ARCHIVAL INSTRUMENT)
    -------------------------------------------------------------------------- */
 .op-h-scene[data-stage-index="1"] > div {
   max-width: 1380px;
@@ -257,7 +41,7 @@
 }
 
 .op-ch2-num-slot .op-chronicle-wrap {
-  width: clamp(78px, 7.4vw, 122px);
+  width: clamp(106px, 10.2vw, 152px);
 }
 
 .op-ch2-heading-wrap {
@@ -878,10 +662,6 @@
     border-left: 2px solid rgba(194, 160, 114, 0.32);
     padding: 0.5rem 0 0 0.85rem;
   }
-
-  .op-study-desk {
-    height: 44%;
-  }
 }
 
 /* Mobile Layout (e.g. 390x844) */
@@ -950,18 +730,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   6. RESTRAINED ARCHITECTURAL AMBIENT KEYFRAMES & REDUCED MOTION
+   6. RESTRAINED ARTIFACT KEYFRAMES & REDUCED MOTION
    -------------------------------------------------------------------------- */
-@keyframes studyTungstenBreathe {
-  0% { opacity: 0.8; transform: translate3d(-0.8%, -0.5%, 0); }
-  100% { opacity: 1; transform: translate3d(0.8%, 0.5%, 0); }
-}
-
-@keyframes studyCrimsonWash {
-  0% { opacity: 0.72; }
-  100% { opacity: 1; }
-}
-
 @keyframes covenantSpineBreathe {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 0.88; }
@@ -989,26 +759,12 @@
   100% { opacity: 0; transform: translateX(710px); }
 }
 
-@keyframes studyDustA {
-  0%, 100% { opacity: 0; transform: translate3d(0, 7px, 0); }
-  30%, 70% { opacity: 0.32; }
-  50% { transform: translate3d(7px, -11px, 0); }
-}
-
-@keyframes studyDustB {
-  0%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
-  35%, 65% { opacity: 0.28; }
-  50% { transform: translate3d(-8px, 10px, 0); }
-}
-
-.op-chapter-paused .op-study-room *,
 .op-chapter-paused .art-covenant-desk *,
 .art-covenant-desk.is-paused * {
   animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .op-study-room *,
   .art-covenant-desk *,
   .covenant-spine-crimson,
   .covenant-metal-glaze,
@@ -1017,9 +773,5 @@
   .covenant-inspect-sweep {
     animation: none !important;
     transition: none !important;
-  }
-
-  .op-study-dust {
-    display: none;
   }
 }

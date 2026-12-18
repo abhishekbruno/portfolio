@@ -39,11 +39,7 @@ export default function InspectionDrawer({
     const handlePointerDown = (e) => {
       if (!drawerRef.current || drawerRef.current.contains(e.target)) return;
       // Clicking another armory mount directly switches content instead of closing
-      if (
-        e.target.closest?.(
-          '.ae-mount, .ae-intel-box, .ae-unreal-bench, .ae-concept-slip, .ae-skill-plaque, .ae-preview-cradle, .ae-nav-pill'
-        )
-      ) {
+      if (e.target.closest?.('.ae-v3-mount, .ae-nav-pill')) {
         return;
       }
       onClose?.();

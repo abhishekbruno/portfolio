@@ -7,46 +7,9 @@ import { featuredProjects, additionalRepositories } from '../../data/portfolio';
 export const ARMORY_BAYS = [
   { id: 'entrance', num: '00', label: 'ENTRANCE', anchorId: 'continental-arsenal' },
   { id: 'elite', num: '01', label: 'ELITE FIVE', anchorId: 'arsenal-bay-elite' },
-  { id: 'development', num: '02', label: 'DEV RACKS', anchorId: 'arsenal-bay-development' },
-  { id: 'intelligence', num: '03', label: 'PROTOCOLS', anchorId: 'arsenal-bay-intelligence' },
-  { id: 'creative', num: '04', label: 'CREATIVE STUDIO', anchorId: 'arsenal-bay-creative' },
-  { id: 'operations', num: '05', label: 'OPERATIONS VAULT', anchorId: 'arsenal-bay-operations' },
-  { id: 'disciplines', num: '06', label: 'DISCIPLINES', anchorId: 'arsenal-bay-disciplines' },
 ];
 
 export const ELITE_FIVE_IDS = ['python', 'github', 'unreal', 'fastapi', 'docker'];
-
-export const DEVELOPMENT_RACKS = [
-  {
-    id: 'core-languages',
-    columnClass: 'lg:col-span-4',
-    index: 'RACK A',
-    title: 'CORE LANGUAGES',
-    subtitle: 'PRIMARY IMPLEMENTATION STACK',
-    hardwareStyle: 'cast-collar',
-    toolIds: ['python', 'javascript', 'typescript', 'cpp'],
-  },
-  {
-    id: 'app-frameworks',
-    columnClass: 'lg:col-span-4',
-    index: 'RACK B',
-    title: 'APPLICATION FRAMEWORKS',
-    subtitle: 'WEB INTERFACES & ASYNC APIS',
-    hardwareStyle: 'bolted-channel',
-    toolIds: ['react', 'nextjs', 'fastapi', 'tailwind'],
-  },
-  {
-    id: 'build-runtime',
-    columnClass: 'lg:col-span-4',
-    index: 'RACK C',
-    title: 'BUILD & RUNTIME TOOLS',
-    subtitle: 'RUNTIMES, SCM, BUNDLERS & SDKS',
-    hardwareStyle: 'clamped-rail',
-    toolIds: ['nodejs', 'git', 'vite', 'flutter'],
-  },
-];
-
-export const INTELLIGENCE_TOOL_IDS = ['codex', 'mcp', 'uipath'];
 
 export const WORKFLOW_CONCEPTS = [
   {
@@ -103,35 +66,6 @@ export const WORKFLOW_CONCEPTS = [
     usage: 'Explored through UiPath Studio enterprise RPA workflows and automated Gmail attachment processing.',
     relatedToolIds: ['uipath', 'python', 'fastapi'],
     relatedProjectIds: ['rpa-uipath-automation', 'smart-invoice-processor'],
-  },
-];
-
-export const CREATIVE_SECONDARY_IDS = ['blender', 'threejs', 'figma'];
-
-export const OPERATIONS_COMPARTMENTS = [
-  {
-    id: 'data-systems',
-    columnClass: 'lg:col-span-4',
-    index: 'VAULT A',
-    title: 'DATA SYSTEMS',
-    materialClass: 'is-data-vault',
-    toolIds: ['sqlite', 'firebase', 'chroma'],
-  },
-  {
-    id: 'deployment',
-    columnClass: 'lg:col-span-4',
-    index: 'VAULT B',
-    title: 'DEPLOYMENT',
-    materialClass: 'is-deploy-vault',
-    toolIds: ['docker', 'github-actions', 'render'],
-  },
-  {
-    id: 'workflow-utilities',
-    columnClass: 'lg:col-span-4',
-    index: 'VAULT C',
-    title: 'WORKFLOW UTILITIES',
-    materialClass: 'is-utility-vault',
-    toolIds: ['terminal', 'postman', 'notion'],
   },
 ];
 
@@ -544,12 +478,4 @@ export function resolveRelatedProjects(projectIds = []) {
   return projectIds
     .map((pid) => KNOWN_PROJECTS.find((p) => p.id === pid))
     .filter(Boolean);
-}
-
-export function getToolById(id) {
-  return ARSENAL_TOOLS.find((t) => t.id === id) || null;
-}
-
-export function getConceptById(id) {
-  return WORKFLOW_CONCEPTS.find((c) => c.id === id) || null;
 }

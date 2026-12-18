@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, Shield } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 
 /**
  * ArsenalEntrance — Unboxed architectural room threshold set cleanly onto the
@@ -7,10 +7,7 @@ import { ArrowDown, Shield } from 'lucide-react';
  * Continental wall lettering and five individually mounted metal exhibits without
  * any boxed preview card or empty black gap.
  */
-export default function ArsenalEntrance({
-  onEnterArmory,
-  onViewDisciplines,
-}) {
+export default function ArsenalEntrance({ onEnterArmory }) {
   return (
     <header
       className="ae-entrance"
@@ -49,15 +46,6 @@ export default function ArsenalEntrance({
             >
               <span>ENTER THE ARMORY</span>
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onViewDisciplines}
-              className="ae-btn-secondary"
-            >
-              <Shield className="w-4 h-4 text-[#c41e37]" aria-hidden="true" />
-              <span>VIEW MY DISCIPLINES</span>
             </button>
           </div>
         </div>

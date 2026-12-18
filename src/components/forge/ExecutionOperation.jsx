@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, GitBranch } from 'lucide-react';
-import { IntroBlueprintScene } from './ExecutionVisuals';
-import ChronicleNumeral from './ChronicleNumeral';
+import { ContinentalExecutionCore } from './ExecutionVisuals';
+import './cinematic/fourChambersCraft.css';
+import CinematicChapterTitle from './cinematic/CinematicChapterTitle';
+import { HorizontalTextReveal, EditorialStatement } from './cinematic/HorizontalTextReveal';
+import ErrorBoundary from '../ui/ErrorBoundary';
 import LivingDossier from './LivingDossier';
 import ArchitectCovenant from './ArchitectCovenant';
 import { COVENANT_STAGES } from './covenantStages';
-import LivingGyroscope from './gyroscope/LivingGyroscope';
-import { GYROSCOPE_PARTS } from './gyroscope/gyroscopeStages';
+import ModularExecutionEngine from './modularEngine/ModularExecutionEngine';
+import { MODULAR_ENGINE_MODULES } from './modularEngine/modularEngineStages';
 import VerificationInstrumentAsset from './VerificationInstrumentAsset';
 import ArsenalSection from '../arsenal/ArsenalSection';
 import ChamberEnvironment from './ChamberEnvironment';
@@ -22,8 +25,6 @@ function lerpSegment(value, start, end, from, to) {
 
 /**
  * Combines reversible entry and exit progress cleanly without hook-order drift.
- * For Chapter 01, entryProgress tracks viewport arrival while exitProgress tracks
- * master pinned scroll; for Chapters 02-04, both track the master scroll timeline.
  */
 function useReversibleStageMotion(
   entryProgress,
@@ -38,252 +39,13 @@ function useReversibleStageMotion(
   });
 }
 
-/**
- * Reversible scroll-driven falling character for chamber titles.
- */
-function FallingChar({ char, index, total, progress, entryStart, entryEnd, isAccent, animate }) {
-  const span = Math.max(0.01, entryEnd - entryStart);
-  const charStart = entryStart + (index / Math.max(1, total - 1)) * (span * 0.48);
-  const charEnd = Math.min(1, charStart + span * 0.52);
-
-  const [yIn, yOut] = clampScrollRange([charStart, charEnd], [-36, 0]);
-  const [rotIn, rotOut] = clampScrollRange([charStart, charEnd], [(index % 2 === 0 ? -1 : 1) * 3.6, 0]);
-  const [opIn, opOut] = clampScrollRange([charStart, charEnd], [0.08, 1]);
-
-  const y = useTransform(progress, yIn, yOut);
-  const rotate = useTransform(progress, rotIn, rotOut);
-  const opacity = useTransform(progress, opIn, opOut);
-
-  if (!animate) {
-    return (
-      <span className={`op-falling-char ${isAccent ? 'is-crimson' : ''}`}>
-        {char}
-      </span>
-    );
-  }
-
-  return (
-    <motion.span
-      style={{ y, rotate, opacity }}
-      className={`op-falling-char ${isAccent ? 'is-crimson' : ''}`}
-    >
-      {char}
-    </motion.span>
-  );
-}
-
-/**
- * ChamberLabel — Eyebrow phase designation entering ahead of the title and receding on exit.
- */
-function ChamberLabel({
-  text,
-  entryProgress,
-  exitProgress,
-  entryStart,
-  entryEnd,
-  exitStart,
-  exitEnd,
-  animate
-}) {
-  const y = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart,
-    entryEnd,
-    from: 10,
-    settled: 0,
-    exitStart,
-    exitEnd,
-    exitTo: -6
-  });
-  const x = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart,
-    entryEnd,
-    from: 0,
-    settled: 0,
-    exitStart,
-    exitEnd,
-    exitTo: -20
-  });
-  const opacity = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart,
-    entryEnd,
-    from: 0.14,
-    settled: 1,
-    exitStart,
-    exitEnd,
-    exitTo: 0.25
-  });
-
-  return (
-    <motion.div
-      style={animate ? { x, y, opacity } : undefined}
-      className="op-phase-meta mb-1"
-    >
-      {text}
-    </motion.div>
-  );
-}
-
-/**
- * ChamberTitle — Semantic accessible heading + split reversible falling-letter assembly
- * + subtle Stage A horizontal disengage shift.
- */
-function ChamberTitle({
-  title,
-  entryProgress,
-  exitProgress,
-  entryStart,
-  entryEnd,
-  exitStart,
-  exitEnd,
-  animate
-}) {
-  const words = title.split(' ');
-  const totalChars = title.replace(/\s+/g, '').length;
-  let runningIdx = 0;
-
-  const hasExit = typeof exitStart === 'number' && typeof exitEnd === 'number' && exitEnd > exitStart;
-  const [shiftIn, shiftOut] = clampScrollRange(
-    hasExit ? [exitStart, exitEnd] : [0, 1],
-    hasExit ? [0, -28] : [0, 0]
-  );
-  const [exitOpIn, exitOpOut] = clampScrollRange(
-    hasExit ? [exitStart, exitEnd] : [0, 1],
-    hasExit ? [1, 0.28] : [1, 1]
-  );
-  const exitX = useTransform(exitProgress, shiftIn, shiftOut);
-  const exitOpacity = useTransform(exitProgress, exitOpIn, exitOpOut);
-
-  return (
-    <>
-      <h4 className="sr-only">{title}</h4>
-      <motion.div
-        style={animate && hasExit ? { x: exitX, opacity: exitOpacity } : undefined}
-        className="op-phase-title"
-        aria-hidden="true"
-      >
-        {words.map((word, wIdx) => {
-          const isLastWord = wIdx === words.length - 1;
-          const chars = Array.from(word);
-          return (
-            <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap mr-[0.26em] last:mr-0">
-              {chars.map((ch, cIdx) => {
-                const idx = runningIdx++;
-                return (
-                  <FallingChar
-                    key={`${wIdx}-${cIdx}`}
-                    char={ch}
-                    index={idx}
-                    total={totalChars}
-                    progress={entryProgress}
-                    entryStart={entryStart}
-                    entryEnd={entryEnd}
-                    isAccent={isLastWord}
-                    animate={animate}
-                  />
-                );
-              })}
-            </span>
-          );
-        })}
-      </motion.div>
-    </>
-  );
-}
-
-/**
- * ManuscriptNarrative — "THE UNDERWORLD MANUSCRIPT"
- * Staggered entry (featured statement -> crimson hairline -> body text)
- * and synchronized Stage A exit recession.
- */
-function ManuscriptNarrative({
-  text,
-  entryProgress,
-  exitProgress,
-  leadStart,
-  leadEnd,
-  bodyStart,
-  bodyEnd,
-  exitStart,
-  exitEnd,
-  animate,
-  compact = false,
-  className = ''
-}) {
+function splitNarrativeParts(text) {
   const dotIdx = text.indexOf('. ');
-  const lead = dotIdx > 0 ? text.slice(0, dotIdx + 1) : text;
-  const rest = dotIdx > 0 ? text.slice(dotIdx + 2) : '';
-
-  const leadY = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart: leadStart,
-    entryEnd: leadEnd,
-    from: 14,
-    settled: 0,
-    exitStart,
-    exitEnd,
-    exitTo: -8
-  });
-  const leadOpacity = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart: leadStart,
-    entryEnd: leadEnd,
-    from: 0.14,
-    settled: 1,
-    exitStart,
-    exitEnd,
-    exitTo: 0.3
-  });
-  const ruleScaleX = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart: leadStart,
-    entryEnd: leadEnd,
-    from: 0.08,
-    settled: 1,
-    exitStart,
-    exitEnd,
-    exitTo: 0.35
-  });
-  const bodyY = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart: bodyStart,
-    entryEnd: bodyEnd,
-    from: 14,
-    settled: 0,
-    exitStart,
-    exitEnd,
-    exitTo: -11
-  });
-  const bodyOpacity = useReversibleStageMotion(entryProgress, exitProgress, {
-    entryStart: bodyStart,
-    entryEnd: bodyEnd,
-    from: 0.14,
-    settled: 1,
-    exitStart,
-    exitEnd,
-    exitTo: 0.25
-  });
-
-  return (
-    <div className={`op-manuscript-block ${className}`}>
-      <motion.p
-        style={animate ? { y: leadY, opacity: leadOpacity } : undefined}
-        className={`op-manuscript-lead ${compact ? 'op-manuscript-lead--compact' : ''}`}
-      >
-        {lead}
-      </motion.p>
-
-      <motion.div
-        style={animate ? { scaleX: ruleScaleX } : undefined}
-        className="op-manuscript-rule"
-        aria-hidden="true"
-      />
-
-      {rest && (
-        <motion.p
-          style={animate ? { y: bodyY, opacity: bodyOpacity } : undefined}
-          className="op-manuscript-body"
-        >
-          {rest}
-        </motion.p>
-      )}
-    </div>
-  );
+  if (dotIdx <= 0) return { quote: text, body: '' };
+  return {
+    quote: text.slice(0, dotIdx + 1),
+    body: text.slice(dotIdx + 2),
+  };
 }
 
 /**
@@ -363,38 +125,32 @@ function ChamberSceneContent({ children, index, total, timing, progress, pinned,
 
   let rawInput;
   let rawOp;
-  let rawY;
   let rawScale;
 
   if (index === 0) {
     rawInput = [outStart, outEnd];
     rawOp = [1, 0.2];
-    rawY = [0, -12];
     rawScale = [1, 0.985];
   } else if (index === total - 1) {
     rawInput = [inStart, settleAt];
     rawOp = [0.2, 1];
-    rawY = [14, 0];
     rawScale = [0.985, 1];
   } else {
     rawInput = [inStart, settleAt, outStart, outEnd];
     rawOp = [0.2, 1, 1, 0.2];
-    rawY = [14, 0, 0, -12];
     rawScale = [0.985, 1, 1, 0.985];
   }
 
   const [opIn, opOut] = clampScrollRange(rawInput, rawOp);
-  const [yIn, yOut] = clampScrollRange(rawInput, rawY);
   const [scaleIn, scaleOut] = clampScrollRange(rawInput, rawScale);
 
   const opacity = useTransform(progress, opIn, opOut);
-  const y = useTransform(progress, yIn, yOut);
   const scale = useTransform(progress, scaleIn, scaleOut);
 
   return (
     <motion.div
-      className="op-scene-inner max-w-[1440px] mx-auto w-full"
-      style={pinned && !reducedMotion ? { opacity, y, scale } : undefined}
+      className="cc-stage-shell"
+      style={pinned && !reducedMotion ? { opacity, scale } : undefined}
     >
       {children}
     </motion.div>
@@ -402,7 +158,7 @@ function ChamberSceneContent({ children, index, total, timing, progress, pinned,
 }
 
 /**
- * Compact, deliberate disclosure for the underlying project specification.
+ * Compact architectural plaque for the underlying project evidence.
  */
 function ProjectSpecDrawer({
   project,
@@ -418,70 +174,63 @@ function ProjectSpecDrawer({
   exitEnd,
   animate = false
 }) {
-  const specY = useReversibleStageMotion(entryProgress, exitProgress, {
+  const specX = useReversibleStageMotion(entryProgress, exitProgress, {
     entryStart,
     entryEnd,
-    from: 18,
+    from: 24,
     settled: 0,
     exitStart,
     exitEnd,
-    exitTo: -12
+    exitTo: -36
   });
   const specOpacity = useReversibleStageMotion(entryProgress, exitProgress, {
     entryStart,
     entryEnd,
-    from: 0.12,
+    from: 0,
     settled: 1,
     exitStart,
     exitEnd,
-    exitTo: 0.22
+    exitTo: 0
   });
 
   return (
     <motion.div
-      className={`op-project-spec w-full ${className}`}
-      style={animate ? { y: specY, opacity: specOpacity } : undefined}
+      className={`w-full ${className}`}
+      style={animate ? { x: specX, opacity: specOpacity } : undefined}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="op-spec-eyebrow">{project.title}</span>
-          <span className="text-[#3d424d]">•</span>
-          <span className="op-spec-metric">{project.metric}</span>
-        </div>
+      <div className="cc-spec-plaque">
+        <span className="cc-spec-kicker">{project.metric}</span>
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cc-spec-name"
+          aria-label={`Inspect ${project.title} source on GitHub`}
+        >
+          <GitBranch className="w-3.5 h-3.5 text-[#C1121F]" />
+          <span>{project.title}</span>
+          <ExternalLink className="w-3 h-3 text-[#B59B7D]" />
+        </a>
 
-        <div className="flex items-center gap-3">
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wider uppercase text-[#cbd5e1] hover:text-[#DF2238] transition-colors"
-            aria-label={`Inspect ${project.title} source on GitHub`}
-          >
-            <GitBranch className="w-3.5 h-3.5 text-[#C41E37]" />
-            <span>SOURCE</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={isOpen}
-            className="op-brief-toggle"
-          >
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-[#C41E37] transition-transform duration-200 ${
-                isOpen ? 'rotate-180' : ''
-              }`}
-            />
-            <span>{isOpen ? 'HIDE SPEC' : 'INSPECT SPEC'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          className="cc-spec-toggle ml-auto inline-flex items-center gap-1.5"
+        >
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-[#C1121F] transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+          <span>{isOpen ? 'HIDE SPEC' : 'INSPECT SPEC'}</span>
+        </button>
       </div>
 
       {isOpen && (
-        <div className="op-spec-drawer-body mt-2.5 pt-2.5 border-t border-[#222731]">
-          {!compact && <p className="op-spec-tagline mt-0 mb-1.5">{project.tagline}</p>}
-          <p className="op-spec-desc mb-2.5">{project.desc}</p>
+        <div className="cc-spec-drawer-inline">
+          {!compact && <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B59B7D] m-0 mb-1">{project.tagline}</p>}
+          <p className="cc-spec-summary mb-2.5">{project.desc}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {project.tech.map((t) => (
               <span key={t} className="forge-tech-pill">
@@ -491,41 +240,6 @@ function ProjectSpecDrawer({
           </div>
         </div>
       )}
-    </motion.div>
-  );
-}
-
-/** Supporting checkpoint detail panel for Chamber 04 with synchronized Stage C reveal. */
-function CheckpointSidePanel({
-  activeCheckpoint,
-  progress,
-  entryStart,
-  entryEnd,
-  animate
-}) {
-  const [yIn, yOut] = clampScrollRange([entryStart, entryEnd], [18, 0]);
-  const [opIn, opOut] = clampScrollRange([entryStart, entryEnd], [0.14, 1]);
-  const y = useTransform(progress, yIn, yOut);
-  const opacity = useTransform(progress, opIn, opOut);
-
-  return (
-    <motion.div
-      style={animate ? { y, opacity } : undefined}
-      className="lg:col-span-3 flex flex-col gap-3 border-l border-[#A9233A]/55 pl-5"
-      aria-live="polite"
-    >
-      <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#B59B7D] font-semibold">
-        {activeCheckpoint.label} // {activeCheckpoint.status}
-      </span>
-      <h5 className="font-serif text-2xl font-semibold text-[#E6DED3] m-0 leading-tight">
-        {activeCheckpoint.name}
-      </h5>
-      <p className="font-body text-[15px] text-[#C4C0BD] leading-relaxed m-0">
-        {activeCheckpoint.detail}
-      </p>
-      <div className="pt-2.5 border-t border-[#1b2028] font-mono text-[10px] tracking-[0.16em] uppercase text-[#B59B7D]/85">
-        NON-LINEAR VALIDATION: FAILED CHECKS ROUTE BACK TO STAGE 02 / 03
-      </div>
     </motion.div>
   );
 }
@@ -563,6 +277,7 @@ function ShiftThresholdBeam({ band, progress }) {
  */
 export default function ExecutionOperation({ stages = [] }) {
   const containerRef = useRef(null);
+  const introBandRef = useRef(null);
   const runwayRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
@@ -574,10 +289,10 @@ export default function ExecutionOperation({ stages = [] }) {
   const [covenantStageId, setCovenantStageId] = useState('bridge');
   const [covenantInspecting, setCovenantInspecting] = useState(false);
   const [covenantSweepKey, setCovenantSweepKey] = useState(0);
-  const [gyroPartId, setGyroPartId] = useState('core');
-  const [gyroCoreActive, setGyroCoreActive] = useState(false);
-  const [gyroPulseKey, setGyroPulseKey] = useState(0);
-  const [gyroResetKey, setGyroResetKey] = useState(0);
+  const [engineModuleId, setEngineModuleId] = useState('core');
+  const [engineActive, setEngineActive] = useState(false);
+  const [enginePulseKey, setEnginePulseKey] = useState(0);
+  const [engineResetKey, setEngineResetKey] = useState(0);
   const ch3AwakenedRef = useRef(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
@@ -604,23 +319,23 @@ export default function ExecutionOperation({ stages = [] }) {
     setCovenantSweepKey((k) => k + 1);
   }, []);
 
-  const handleToggleGyroCore = useCallback(() => {
-    setGyroCoreActive((prev) => {
+  const handleToggleEngine = useCallback(() => {
+    setEngineActive((prev) => {
       const next = !prev;
-      if (next) setGyroPulseKey((k) => k + 1);
+      if (next) setEnginePulseKey((k) => k + 1);
       return next;
     });
   }, []);
 
-  const handleSelectGyroPart = useCallback((id) => {
-    setGyroPartId(id);
+  const handleSelectEngineModule = useCallback((id) => {
+    setEngineModuleId(id);
   }, []);
 
   // Gentle arrival kinetic wake when entering Chamber 03 without overriding manual controls
   useEffect(() => {
     if (activeStage === 2 && !ch3AwakenedRef.current && !shouldReduceMotion) {
       ch3AwakenedRef.current = true;
-      setGyroPulseKey((k) => k + 1);
+      setEnginePulseKey((k) => k + 1);
     }
   }, [activeStage, shouldReduceMotion]);
 
@@ -693,6 +408,11 @@ export default function ExecutionOperation({ stages = [] }) {
       window.removeEventListener('load', measureTrack);
     };
   }, [measureTrack, stages.length, expandedBriefs]);
+
+  const { scrollYProgress: introScrollProgress } = useScroll({
+    target: introBandRef,
+    offset: ['start 95%', 'center 44%']
+  });
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -844,43 +564,77 @@ export default function ExecutionOperation({ stages = [] }) {
   const activeCheckpoint =
     VERIFICATION_CHECKPOINTS.find((c) => c.id === verificationId) || VERIFICATION_CHECKPOINTS[2];
 
+  const introSweepY = useTransform(introScrollProgress, [0, 1], [16, -14]);
+  const introVeilOpacity = useTransform(introScrollProgress, [0, 0.25, 1], [0.22, 0.72, 1]);
+
   return (
     <div ref={containerRef} id="execution-operation" className="op-chapter-root">
       <div className="op-chapter-atmosphere" aria-hidden="true" />
 
-      {/* ─── 1. COMPACT CINEMATIC INTRODUCTION ─── */}
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <header className="op-intro-band">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 flex flex-col items-start">
-              <div className="flex items-center gap-3 font-mono text-xs tracking-[0.26em] uppercase text-[#888888] mb-4">
-                <span className="w-2 h-2 bg-[#C41E37]" />
-                <span>THE FOUR CHAMBERS</span>
-                <span className="text-[#3d424d]">//</span>
-                <span className="text-[#cbd5e1]">FROM CONCEPT TO EXECUTION</span>
+      {/* ─── 1. THE CONTINENTAL SANCTUM — EXHIBITION INTRODUCTION ─── */}
+      <div className="op-sanctum-section">
+        {/* Layered Architectural Nero Marquina & Brass Exhibition Environment */}
+        <div className="op-sanctum-backdrop" aria-hidden="true">
+          <picture className="op-sanctum-bg-picture">
+            <source media="(max-width: 767px)" srcSet="/execution-core/sanctum_backdrop_mobile.webp" />
+            <img
+              src="/execution-core/sanctum_backdrop.webp"
+              alt=""
+              className="op-sanctum-bg-img"
+              decoding="async"
+            />
+          </picture>
+          <motion.div
+            className="op-sanctum-parallax-layer"
+            style={shouldReduceMotion ? undefined : { y: introSweepY, opacity: introVeilOpacity }}
+          >
+            <img
+              src="/execution-core/sanctum_pillars_overlay.webp"
+              alt=""
+              className="op-sanctum-pillars-img"
+              decoding="async"
+            />
+          </motion.div>
+          <div className="op-sanctum-readability-shield" />
+          <div className="op-sanctum-ambient-sheen" />
+        </div>
+
+        <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <header ref={introBandRef} className="op-intro-band">
+            <div className="op-intro-grid">
+              <div className="op-intro-copy flex flex-col items-start">
+                <div className="flex items-center gap-3 font-mono text-xs tracking-[0.26em] uppercase text-[#888888] mb-4">
+                  <span className="w-2 h-2 bg-[#C41E37]" />
+                  <span>THE FOUR CHAMBERS</span>
+                  <span className="text-[#3d424d]">//</span>
+                  <span className="text-[#cbd5e1]">FROM CONCEPT TO EXECUTION</span>
+                </div>
+
+                <motion.h3
+                  initial={shouldReduceMotion ? false : { opacity: 0.15, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="op-intro-title m-0"
+                >
+                  <span className="block op-intro-silver">FROM CONCEPT TO</span>
+                  <span className="block op-intro-crimson">EXECUTION</span>
+                </motion.h3>
+
+                <p className="op-intro-subtitle mt-4 mb-0">
+                  A REPEATABLE PROCESS OF BUILDING, TESTING, AND REFINING SYSTEMS.
+                </p>
               </div>
 
-              <motion.h3
-                initial={shouldReduceMotion ? false : { opacity: 0.15, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                className="op-intro-title m-0"
-              >
-                <span className="block op-intro-silver">FROM CONCEPT TO</span>
-                <span className="block op-intro-crimson">EXECUTION</span>
-              </motion.h3>
-
-              <p className="op-intro-subtitle mt-4 mb-0">
-                A REPEATABLE PROCESS OF BUILDING, TESTING, AND REFINING SYSTEMS.
-              </p>
+              <div className="op-intro-stage-col">
+                <ContinentalExecutionCore
+                  scrollProgress={introScrollProgress}
+                  reducedMotion={Boolean(shouldReduceMotion)}
+                />
+              </div>
             </div>
-
-            <div className="lg:col-span-6">
-              <IntroBlueprintScene reducedMotion={Boolean(shouldReduceMotion)} />
-            </div>
-          </div>
-        </header>
+          </header>
+        </div>
       </div>
 
       {/* ─── 2. HORIZONTAL FOUR CHAMBERS ─── */}
@@ -984,38 +738,28 @@ export default function ExecutionOperation({ stages = [] }) {
                 const entryProgress = idx === 0 ? chamberOneEntry : scrollYProgress;
                 const exitProgress = scrollYProgress;
                 const entryStart = idx === 0 ? 0.0 : timing.emergeStart;
-                const entryEnd = idx === 0 ? 0.92 : timing.settleAt;
+                const entryEnd = idx === 0 ? 0.90 : timing.settleAt;
                 const span = Math.max(0.01, entryEnd - entryStart);
 
-                // Staggered Stage C entry sequence
-                const numStart = entryStart;
-                const numEnd = entryStart + span * 0.72;
-                const labelStart = entryStart + span * 0.05;
-                const labelEnd = entryStart + span * 0.52;
-                const titleStart = entryStart + span * 0.1;
-                const titleEnd = entryStart + span * 0.78;
-                const leadStart = entryStart + span * 0.25;
-                const leadEnd = entryStart + span * 0.82;
-                const bodyStart = entryStart + span * 0.36;
-                const bodyEnd = entryStart + span * 0.92;
-                const specStart = entryStart + span * 0.45;
+                // Deterministic entrance windows inside chapter timeline (settle cleanly at 100% span)
+                const assetStart = entryStart + span * 0.42;
+                const assetEnd = entryStart + span * 0.88;
+                const specStart = entryStart + span * 0.68;
                 const specEnd = entryEnd;
-                const assetStart = entryStart + span * 0.18;
-                const assetEnd = entryStart + span * 0.94;
 
-                // Coordinated Stage A exit (recedes supporting details first, then body & title)
+                // Coordinated horizontal exit recession (controls first, then narrative/title, then artifact)
                 const hasExit = idx < stages.length - 1;
                 const outStart = timing.disengageStart;
                 const outEnd = timing.disengageEnd;
                 const outSpan = Math.max(0.01, outEnd - outStart);
                 const specExitStart = hasExit ? outStart : undefined;
                 const specExitEnd = hasExit ? outStart + outSpan * 0.72 : undefined;
-                const bodyExitStart = hasExit ? outStart + outSpan * 0.08 : undefined;
-                const bodyExitEnd = hasExit ? outStart + outSpan * 0.86 : undefined;
-                const titleExitStart = hasExit ? outStart + outSpan * 0.12 : undefined;
+                const titleExitStart = hasExit ? outStart + outSpan * 0.14 : undefined;
                 const titleExitEnd = hasExit ? outEnd : undefined;
-                const assetExitStart = hasExit ? outStart + outSpan * 0.1 : undefined;
+                const assetExitStart = hasExit ? outStart + outSpan * 0.18 : undefined;
                 const assetExitEnd = hasExit ? outEnd : undefined;
+
+                const narrative = splitNarrativeParts(stage.philosophy);
 
                 return (
                   <article
@@ -1029,6 +773,7 @@ export default function ExecutionOperation({ stages = [] }) {
                   >
                     <ChamberEnvironment
                       index={idx}
+                      isActive={isActive}
                       timing={timing}
                       scrollProgress={scrollYProgress}
                       pinned={isPinnedMode}
@@ -1042,59 +787,43 @@ export default function ExecutionOperation({ stages = [] }) {
                       pinned={isPinnedMode}
                       reducedMotion={Boolean(shouldReduceMotion)}
                     >
-                      {/* ── CHAMBER 01: ASYMMETRIC 40% LEFT / 60% RIGHT (INVESTIGATOR'S LENS) ── */}
+                      {/* ── CHAMBER 01: INVESTIGATION ARCHIVE (44% NARRATIVE / 56% DOSSIER) ── */}
                       {idx === 0 && (
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                          <div className="lg:col-span-5 flex flex-col items-start">
-                            <div className="flex items-end gap-3 mb-2">
-                              <ChronicleNumeral
-                                num={stage.num}
-                                progress={entryProgress}
-                                entryStart={numStart}
-                                entryEnd={numEnd}
-                                exitProgress={exitProgress}
-                                exitStart={titleExitStart}
-                                exitEnd={titleExitEnd}
-                                animate={isPinnedMode}
-                                isActive={isActive}
-                                reducedMotion={Boolean(shouldReduceMotion)}
-                              />
-                              <div className="pb-3">
-                                <ChamberLabel
-                                  text={`CHAMBER 01 // ${stage.phase}`}
-                                  entryProgress={entryProgress}
-                                  exitProgress={exitProgress}
-                                  entryStart={labelStart}
-                                  entryEnd={labelEnd}
-                                  exitStart={titleExitStart}
-                                  exitEnd={titleExitEnd}
-                                  animate={isPinnedMode}
-                                />
-                                <ChamberTitle
-                                  title={stage.title}
-                                  entryProgress={entryProgress}
-                                  exitProgress={exitProgress}
-                                  entryStart={titleStart}
-                                  entryEnd={titleEnd}
-                                  exitStart={titleExitStart}
-                                  exitEnd={titleExitEnd}
-                                  animate={isPinnedMode}
-                                />
-                              </div>
-                            </div>
-                            <ManuscriptNarrative
-                              text={stage.philosophy}
+                        <div className="cc-grid-ch1">
+                          <div className="flex flex-col items-start gap-4">
+                            <CinematicChapterTitle
+                              num="01"
+                              chamberTag="CHAMBER 01"
+                              subtitleTag="FAILURE ISOLATION"
+                              lines={['IDENTIFY THE', 'PROBLEM']}
+                              accentWord="PROBLEM"
                               entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
                               exitProgress={exitProgress}
-                              leadStart={leadStart}
-                              leadEnd={leadEnd}
-                              bodyStart={bodyStart}
-                              bodyEnd={bodyEnd}
-                              exitStart={bodyExitStart}
-                              exitEnd={bodyExitEnd}
+                              exitStart={titleExitStart}
+                              exitEnd={titleExitEnd}
+                              hasExit={hasExit}
                               animate={isPinnedMode}
-                              className="mt-2 mb-5"
+                              reducedMotion={Boolean(shouldReduceMotion)}
                             />
+
+                            <HorizontalTextReveal
+                              entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
+                              exitProgress={exitProgress}
+                              exitStart={specExitStart}
+                              exitEnd={specExitEnd}
+                              hasExit={hasExit}
+                              animate={isPinnedMode}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                              startFraction={0.35}
+                              endFraction={0.70}
+                            >
+                              <EditorialStatement quote={narrative.quote} body={narrative.body} />
+                            </HorizontalTextReveal>
+
                             <ProjectSpecDrawer
                               project={stage.project}
                               isOpen={isBriefOpen}
@@ -1109,7 +838,7 @@ export default function ExecutionOperation({ stages = [] }) {
                             />
                           </div>
 
-                          <div className="lg:col-span-7">
+                          <div className="cc-artifact-ch1">
                             <ChamberAssetFrame
                               entryProgress={entryProgress}
                               exitProgress={exitProgress}
@@ -1119,97 +848,88 @@ export default function ExecutionOperation({ stages = [] }) {
                               exitEnd={assetExitEnd}
                               animate={isPinnedMode}
                             >
-                              <LivingDossier
-                                isActive={isActive}
-                                reducedMotion={Boolean(shouldReduceMotion)}
-                                entryProgress={entryProgress}
-                                animateReveal={isPinnedMode}
-                              />
+                              <ErrorBoundary fallbackLabel="Living Dossier temporarily unavailable.">
+                                <LivingDossier
+                                  isActive={isActive}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  entryProgress={entryProgress}
+                                  animateReveal={isPinnedMode}
+                                />
+                              </ErrorBoundary>
                             </ChamberAssetFrame>
                           </div>
                         </div>
                       )}
 
-                      {/* ── CHAMBER 02: THE ARCHITECT'S COVENANT (40% MANIFESTO / 60% FOLIO / LOWER INSPECTION) ── */}
+                      {/* ── CHAMBER 02: PRIVATE ARCHITECT'S STUDY (45% NARRATIVE / 55% COVENANT) ── */}
                       {idx === 1 && (() => {
                         const activeCovenantStage =
                           COVENANT_STAGES.find((item) => item.id === covenantStageId) || COVENANT_STAGES[1];
                         return (
-                          <div className="op-ch2-layout">
-                            <div className="op-ch2-editorial-grid">
-                              {/* Left (~40% Desktop): Architectural Manifesto */}
-                              <div className="op-ch2-manifesto">
-                                <div className="op-ch2-title-row">
-                                  <div className="op-ch2-num-slot">
-                                    <ChronicleNumeral
-                                      num={stage.num}
-                                      progress={entryProgress}
-                                      entryStart={numStart}
-                                      entryEnd={numEnd}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                      isActive={isActive}
-                                      reducedMotion={Boolean(shouldReduceMotion)}
-                                    />
-                                  </div>
-                                  <div className="op-ch2-heading-wrap">
-                                    <ChamberLabel
-                                      text={`CHAMBER 02 // ${stage.phase}`}
-                                      entryProgress={entryProgress}
-                                      exitProgress={exitProgress}
-                                      entryStart={labelStart}
-                                      entryEnd={labelEnd}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                    />
-                                    <ChamberTitle
-                                      title={stage.title}
-                                      entryProgress={entryProgress}
-                                      exitProgress={exitProgress}
-                                      entryStart={titleStart}
-                                      entryEnd={titleEnd}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="op-ch2-divider" aria-hidden="true">
-                                  <span className="op-ch2-divider-tick" />
-                                  <span className="op-ch2-divider-line" />
-                                </div>
-
-                                <ManuscriptNarrative
-                                  text={stage.philosophy}
+                          <div className="cc-stack-ch2">
+                            <div className="cc-grid-ch2">
+                              <div className="flex flex-col items-start gap-4">
+                                <CinematicChapterTitle
+                                  num="02"
+                                  chamberTag="CHAMBER 02"
+                                  subtitleTag="SYSTEM ARCHITECTURE"
+                                  lines={['DESIGN THE', 'ARCHITECTURE']}
+                                  accentWord="ARCHITECTURE"
                                   entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
                                   exitProgress={exitProgress}
-                                  leadStart={leadStart}
-                                  leadEnd={leadEnd}
-                                  bodyStart={bodyStart}
-                                  bodyEnd={bodyEnd}
-                                  exitStart={bodyExitStart}
-                                  exitEnd={bodyExitEnd}
+                                  exitStart={titleExitStart}
+                                  exitEnd={titleExitEnd}
+                                  hasExit={hasExit}
                                   animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
                                 />
 
-                                <button
-                                  type="button"
-                                  onClick={triggerContractInspection}
-                                  aria-pressed={covenantInspecting}
-                                  className={`op-ch2-inspect-cta ${covenantInspecting ? 'is-inspecting' : ''}`}
+                                <HorizontalTextReveal
+                                  entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
+                                  exitProgress={exitProgress}
+                                  exitStart={specExitStart}
+                                  exitEnd={specExitEnd}
+                                  hasExit={hasExit}
+                                  animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  startFraction={0.35}
+                                  endFraction={0.70}
                                 >
-                                  <span className="op-ch2-cta-pip" aria-hidden="true" />
-                                  <span>
-                                    {covenantInspecting ? 'END CONTRACT INSPECTION' : 'INSPECT THE CONTRACT'}
-                                  </span>
-                                </button>
+                                  <EditorialStatement quote={narrative.quote} body={narrative.body} />
+                                </HorizontalTextReveal>
+
+                                <HorizontalTextReveal
+                                  entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
+                                  exitProgress={exitProgress}
+                                  exitStart={specExitStart}
+                                  exitEnd={specExitEnd}
+                                  hasExit={hasExit}
+                                  animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  startFraction={0.62}
+                                  endFraction={0.94}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={triggerContractInspection}
+                                    aria-pressed={covenantInspecting}
+                                    className={`op-ch2-inspect-cta ${covenantInspecting ? 'is-inspecting' : ''}`}
+                                  >
+                                    <span className="op-ch2-cta-pip" aria-hidden="true" />
+                                    <span>
+                                      {covenantInspecting ? 'END CONTRACT INSPECTION' : 'INSPECT THE CONTRACT'}
+                                    </span>
+                                  </button>
+                                </HorizontalTextReveal>
                               </div>
 
-                              {/* Right (~60% Desktop): Exact Black-Leather Architecture Folio */}
-                              <div>
+                              <div className="cc-artifact-ch2">
                                 <ChamberAssetFrame
                                   entryProgress={entryProgress}
                                   exitProgress={exitProgress}
@@ -1219,28 +939,42 @@ export default function ExecutionOperation({ stages = [] }) {
                                   exitEnd={assetExitEnd}
                                   animate={isPinnedMode}
                                 >
-                                  <ArchitectCovenant
-                                    isActive={isActive}
-                                    reducedMotion={Boolean(shouldReduceMotion)}
-                                    selectedId={covenantStageId}
-                                    onSelectStage={handleSelectCovenantStage}
-                                    inspecting={covenantInspecting}
-                                    onCloseInspect={() => setCovenantInspecting(false)}
-                                    sweepKey={covenantSweepKey}
-                                    entryProgress={entryProgress}
-                                    exitProgress={exitProgress}
-                                    entryStart={assetStart}
-                                    entryEnd={assetEnd}
-                                    exitStart={assetExitStart}
-                                    exitEnd={assetExitEnd}
-                                    animateReveal={isPinnedMode}
-                                  />
+                                  <ErrorBoundary fallbackLabel="Architect's Covenant temporarily unavailable.">
+                                    <ArchitectCovenant
+                                      isActive={isActive}
+                                      reducedMotion={Boolean(shouldReduceMotion)}
+                                      selectedId={covenantStageId}
+                                      onSelectStage={handleSelectCovenantStage}
+                                      inspecting={covenantInspecting}
+                                      onCloseInspect={() => setCovenantInspecting(false)}
+                                      sweepKey={covenantSweepKey}
+                                      entryProgress={entryProgress}
+                                      exitProgress={exitProgress}
+                                      entryStart={assetStart}
+                                      entryEnd={assetEnd}
+                                      exitStart={assetExitStart}
+                                      exitEnd={assetExitEnd}
+                                      animateReveal={isPinnedMode}
+                                    />
+                                  </ErrorBoundary>
                                 </ChamberAssetFrame>
                               </div>
                             </div>
 
-                            {/* Region C: Engraved Archival Instrument Contract Selector & Study Plinth */}
-                            <div className="op-ch2-ledger">
+                            <HorizontalTextReveal
+                              className="op-ch2-ledger"
+                              entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
+                              exitProgress={exitProgress}
+                              exitStart={specExitStart}
+                              exitEnd={specExitEnd}
+                              hasExit={hasExit}
+                              animate={isPinnedMode}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                              startFraction={0.68}
+                              endFraction={0.98}
+                            >
                               <div className="op-ch2-ledger-nav" role="group" aria-label="Inspect architecture contract stages">
                                 {COVENANT_STAGES.map((item, sIdx) => {
                                   const isSelected = covenantStageId === item.id;
@@ -1301,20 +1035,20 @@ export default function ExecutionOperation({ stages = [] }) {
                                   />
                                 </div>
                               </div>
-                            </div>
+                            </HorizontalTextReveal>
                           </div>
                         );
                       })()}
 
-                      {/* ── CHAMBER 03: THE LIVING SYSTEM FORGE (LEFT GYROSCOPE / RIGHT NARRATIVE / 5-STOP LEDGER) ── */}
+                      {/* ── CHAMBER 03: THE MECHANICAL WORKSHOP (60% ENGINE / 40% NARRATIVE) ── */}
                       {idx === 2 && (() => {
-                        const activeGyroPart =
-                          GYROSCOPE_PARTS.find((item) => item.id === gyroPartId) || GYROSCOPE_PARTS[4];
+                        const activeEngineModule =
+                          MODULAR_ENGINE_MODULES.find((item) => item.id === engineModuleId) ||
+                          MODULAR_ENGINE_MODULES[4];
                         return (
-                          <div className="op-ch3-layout">
-                            <div className="op-ch3-main-grid">
-                              {/* Left (~56% Desktop): Interactive 3D Mechanical Gyroscope */}
-                              <div>
+                          <div className="cc-stack-ch3">
+                            <div className="cc-grid-ch3">
+                              <div className="cc-engine-prominent">
                                 <ChamberAssetFrame
                                   entryProgress={entryProgress}
                                   exitProgress={exitProgress}
@@ -1328,129 +1062,134 @@ export default function ExecutionOperation({ stages = [] }) {
                                   exitX={14}
                                   exitRotateY={0}
                                 >
-                                  <LivingGyroscope
-                                    isActive={isActive}
-                                    reducedMotion={Boolean(shouldReduceMotion)}
-                                    selectedPartId={gyroPartId}
-                                    onSelectPart={handleSelectGyroPart}
-                                    coreActive={gyroCoreActive}
-                                    activatePulseKey={gyroPulseKey}
-                                    resetPulseKey={gyroResetKey}
-                                    onResetAxes={() => setGyroResetKey((k) => k + 1)}
-                                  />
+                                  <ErrorBoundary fallbackLabel="Modular Execution Engine temporarily unavailable.">
+                                    <ModularExecutionEngine
+                                      isActive={isActive}
+                                      reducedMotion={Boolean(shouldReduceMotion)}
+                                      selectedModuleId={engineModuleId}
+                                      onSelectModule={handleSelectEngineModule}
+                                      systemActive={engineActive}
+                                      pulseKey={enginePulseKey}
+                                      resetKey={engineResetKey}
+                                      onResetView={() => setEngineResetKey((k) => k + 1)}
+                                    />
+                                  </ErrorBoundary>
                                 </ChamberAssetFrame>
                               </div>
 
-                              {/* Right (~44% Desktop): System-Building Narrative & Core Drive Control */}
-                              <div className="op-ch3-narrative">
-                                <div className="op-ch3-title-row">
-                                  <div className="op-ch3-num-slot">
-                                    <ChronicleNumeral
-                                      num={stage.num}
-                                      progress={entryProgress}
-                                      entryStart={numStart}
-                                      entryEnd={numEnd}
-                                      exitProgress={exitProgress}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                      isActive={isActive}
-                                      reducedMotion={Boolean(shouldReduceMotion)}
-                                    />
-                                  </div>
-                                  <div className="op-ch3-heading-wrap">
-                                    <ChamberLabel
-                                      text={`CHAMBER 03 // ${stage.phase}`}
-                                      entryProgress={entryProgress}
-                                      exitProgress={exitProgress}
-                                      entryStart={labelStart}
-                                      entryEnd={labelEnd}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                    />
-                                    <ChamberTitle
-                                      title={stage.title}
-                                      entryProgress={entryProgress}
-                                      exitProgress={exitProgress}
-                                      entryStart={titleStart}
-                                      entryEnd={titleEnd}
-                                      exitStart={titleExitStart}
-                                      exitEnd={titleExitEnd}
-                                      animate={isPinnedMode}
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="op-ch3-divider" aria-hidden="true">
-                                  <span className="op-ch3-divider-tick" />
-                                  <span className="op-ch3-divider-line" />
-                                </div>
-
-                                <ManuscriptNarrative
-                                  text={stage.philosophy}
+                              <div className="flex flex-col items-start gap-4">
+                                <CinematicChapterTitle
+                                  num="03"
+                                  chamberTag="CHAMBER 03"
+                                  subtitleTag="RUNTIME CONSTRUCTION"
+                                  lines={['BUILD THE', 'SYSTEM']}
+                                  accentWord="SYSTEM"
+                                  sizeVariant="compact"
                                   entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
                                   exitProgress={exitProgress}
-                                  leadStart={leadStart}
-                                  leadEnd={leadEnd}
-                                  bodyStart={bodyStart}
-                                  bodyEnd={bodyEnd}
-                                  exitStart={bodyExitStart}
-                                  exitEnd={bodyExitEnd}
+                                  exitStart={titleExitStart}
+                                  exitEnd={titleExitEnd}
+                                  hasExit={hasExit}
                                   animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
                                 />
 
-                                <div className="op-ch3-actions">
+                                <HorizontalTextReveal
+                                  entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
+                                  exitProgress={exitProgress}
+                                  exitStart={specExitStart}
+                                  exitEnd={specExitEnd}
+                                  hasExit={hasExit}
+                                  animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  startFraction={0.35}
+                                  endFraction={0.70}
+                                >
+                                  <EditorialStatement quote={narrative.quote} body={narrative.body} />
+                                </HorizontalTextReveal>
+
+                                <HorizontalTextReveal
+                                  className="cc-ch3-controls-bar"
+                                  entryProgress={entryProgress}
+                                  entryStart={entryStart}
+                                  entryEnd={entryEnd}
+                                  exitProgress={exitProgress}
+                                  exitStart={specExitStart}
+                                  exitEnd={specExitEnd}
+                                  hasExit={hasExit}
+                                  animate={isPinnedMode}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  startFraction={0.65}
+                                  endFraction={0.96}
+                                >
                                   <button
                                     type="button"
-                                    onClick={handleToggleGyroCore}
-                                    aria-pressed={gyroCoreActive}
-                                    className={`op-ch3-activate-btn ${gyroCoreActive ? 'is-energized' : ''}`}
+                                    onClick={handleToggleEngine}
+                                    aria-pressed={engineActive}
+                                    className={`op-ch3-activate-btn ${engineActive ? 'is-energized' : ''}`}
                                   >
                                     <span className="op-ch3-activate-pip" aria-hidden="true" />
                                     <span>
-                                      {gyroCoreActive ? 'CORE ACTIVE // SET IDLE' : 'ACTIVATE THE CORE'}
+                                      {engineActive ? 'SYSTEM OPERATIONAL // STANDBY' : 'INITIALIZE SYSTEM'}
                                     </span>
                                   </button>
 
-                                  <span className={`op-ch3-state-tag ${gyroCoreActive ? 'is-energized' : ''}`}>
-                                    {gyroCoreActive ? 'MOTOR DRIVE ENERGIZED' : 'STANDBY PRECESSION'}
+                                  <span className={`op-ch3-state-tag ${engineActive ? 'is-energized' : ''}`}>
+                                    {engineActive ? 'MODULAR CORE ONLINE' : 'CARTRIDGE BUS READY'}
                                   </span>
-                                </div>
+                                </HorizontalTextReveal>
                               </div>
                             </div>
 
-                            {/* Lower Area: 5 Engineering Categories & FORGE Specification */}
-                            <div className="op-ch3-lower">
-                              <div className="op-ch3-selector-row" role="group" aria-label="Select system component">
-                                {GYROSCOPE_PARTS.map((partItem, pIdx) => {
-                                  const isSelected = gyroPartId === partItem.id;
+                            <HorizontalTextReveal
+                              className="op-ch3-lower"
+                              entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
+                              exitProgress={exitProgress}
+                              exitStart={specExitStart}
+                              exitEnd={specExitEnd}
+                              hasExit={hasExit}
+                              animate={isPinnedMode}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                              startFraction={0.70}
+                              endFraction={1.0}
+                            >
+                              <div className="op-ch3-selector-row" role="group" aria-label="Select modular engine assembly">
+                                {MODULAR_ENGINE_MODULES.map((modItem, mIdx) => {
+                                  const isSelected = engineModuleId === modItem.id;
                                   return (
                                     <button
-                                      key={partItem.id}
+                                      key={modItem.id}
                                       type="button"
                                       aria-pressed={isSelected}
-                                      onClick={() => handleSelectGyroPart(partItem.id)}
+                                      onClick={() => handleSelectEngineModule(modItem.id)}
                                       onKeyDown={(e) => {
                                         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                                           e.preventDefault();
-                                          handleSelectGyroPart(
-                                            GYROSCOPE_PARTS[(pIdx + 1) % GYROSCOPE_PARTS.length].id
+                                          handleSelectEngineModule(
+                                            MODULAR_ENGINE_MODULES[(mIdx + 1) % MODULAR_ENGINE_MODULES.length].id
                                           );
                                         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
                                           e.preventDefault();
-                                          handleSelectGyroPart(
-                                            GYROSCOPE_PARTS[(pIdx - 1 + GYROSCOPE_PARTS.length) % GYROSCOPE_PARTS.length].id
+                                          handleSelectEngineModule(
+                                            MODULAR_ENGINE_MODULES[
+                                              (mIdx - 1 + MODULAR_ENGINE_MODULES.length) % MODULAR_ENGINE_MODULES.length
+                                            ].id
                                           );
                                         }
                                       }}
                                       className={`op-ch3-stop-btn ${isSelected ? 'is-selected' : ''}`}
                                     >
                                       <span className="op-ch3-stop-top">
-                                        <span className="op-ch3-stop-num">{partItem.num}</span>
-                                        <span>{partItem.shortName}</span>
+                                        <span className="op-ch3-stop-num">{modItem.num}</span>
+                                        <span>{modItem.shortName}</span>
                                       </span>
-                                      <span className="op-ch3-stop-code">{partItem.code}</span>
+                                      <span className="op-ch3-stop-code">{modItem.code}</span>
                                     </button>
                                   );
                                 })}
@@ -1459,9 +1198,9 @@ export default function ExecutionOperation({ stages = [] }) {
                               <div className="op-ch3-plinth-row">
                                 <div className="op-ch3-detail-panel" aria-live="polite">
                                   <span className="op-ch3-detail-meta">
-                                    {activeGyroPart.name} // {activeGyroPart.code}
+                                    {activeEngineModule.name} // {activeEngineModule.code}
                                   </span>
-                                  <p className="op-ch3-detail-body">{activeGyroPart.detail}</p>
+                                  <p className="op-ch3-detail-body">{activeEngineModule.detail}</p>
                                 </div>
 
                                 <div className="op-ch3-spec-slot">
@@ -1481,56 +1220,83 @@ export default function ExecutionOperation({ stages = [] }) {
                                   />
                                 </div>
                               </div>
-                            </div>
+                            </HorizontalTextReveal>
                           </div>
                         );
                       })()}
 
-                      {/* ── CHAMBER 04: THREE-REGION INSPECTION CHAMBER (LEFT / DIAL / RIGHT) ── */}
+                      {/* ── CHAMBER 04: THE VERIFICATION LABORATORY (46% NARRATIVE+GATES / 54% INSTRUMENT) ── */}
                       {idx === 3 && (
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-                          <div className="lg:col-span-4 flex flex-col items-start">
-                            <div className="flex items-end gap-3 mb-2">
-                              <ChronicleNumeral
-                                num={stage.num}
-                                progress={entryProgress}
-                                entryStart={numStart}
-                                entryEnd={numEnd}
-                                animate={isPinnedMode}
-                                isActive={isActive}
-                                reducedMotion={Boolean(shouldReduceMotion)}
-                              />
-                              <div className="pb-3">
-                                <ChamberLabel
-                                  text={`CHAMBER 04 // ${stage.phase}`}
-                                  entryProgress={entryProgress}
-                                  exitProgress={exitProgress}
-                                  entryStart={labelStart}
-                                  entryEnd={labelEnd}
-                                  animate={isPinnedMode}
-                                />
-                                <ChamberTitle
-                                  title={stage.title}
-                                  entryProgress={entryProgress}
-                                  exitProgress={exitProgress}
-                                  entryStart={titleStart}
-                                  entryEnd={titleEnd}
-                                  animate={isPinnedMode}
-                                />
-                              </div>
-                            </div>
-                            <ManuscriptNarrative
-                              text={stage.philosophy}
+                        <div className="cc-grid-ch4">
+                          <div className="cc-ch4-left">
+                            <CinematicChapterTitle
+                              num="04"
+                              chamberTag="CHAMBER 04"
+                              subtitleTag="EXECUTION AUDIT"
+                              lines={['VALIDATE THE', 'RESULT']}
+                              accentWord="RESULT"
+                              sizeVariant="compact"
                               entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
                               exitProgress={exitProgress}
-                              leadStart={leadStart}
-                              leadEnd={leadEnd}
-                              bodyStart={bodyStart}
-                              bodyEnd={bodyEnd}
+                              hasExit={false}
                               animate={isPinnedMode}
-                              compact
-                              className="mt-2 mb-4"
+                              reducedMotion={Boolean(shouldReduceMotion)}
                             />
+
+                            <HorizontalTextReveal
+                              entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
+                              exitProgress={exitProgress}
+                              hasExit={false}
+                              animate={isPinnedMode}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                              startFraction={0.35}
+                              endFraction={0.70}
+                            >
+                              <EditorialStatement quote={narrative.quote} body={narrative.body} />
+                            </HorizontalTextReveal>
+
+                            <HorizontalTextReveal
+                              className="flex flex-col gap-2.5"
+                              entryProgress={entryProgress}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
+                              exitProgress={exitProgress}
+                              hasExit={false}
+                              animate={isPinnedMode}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                              startFraction={0.68}
+                              endFraction={0.96}
+                            >
+                              <div className="cc-ch4-checkpoints" role="group" aria-label="Select verification checkpoint">
+                                {VERIFICATION_CHECKPOINTS.map((cp) => {
+                                  const isSelected = verificationId === cp.id;
+                                  return (
+                                    <button
+                                      key={cp.id}
+                                      type="button"
+                                      aria-pressed={isSelected}
+                                      onClick={() => setVerificationId(cp.id)}
+                                      className={`cc-checkpoint-tab ${isSelected ? 'is-active' : ''}`}
+                                    >
+                                      <span className="cc-checkpoint-code">{cp.label}</span>
+                                      <span className="cc-checkpoint-name">{cp.name}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              <div className="cc-ch4-explanation" aria-live="polite">
+                                <p className="cc-ch4-explanation-title">
+                                  {activeCheckpoint.label} // {activeCheckpoint.status}
+                                </p>
+                                <p className="cc-ch4-explanation-copy">{activeCheckpoint.detail}</p>
+                              </div>
+                            </HorizontalTextReveal>
+
                             <ProjectSpecDrawer
                               project={stage.project}
                               isOpen={isBriefOpen}
@@ -1544,7 +1310,7 @@ export default function ExecutionOperation({ stages = [] }) {
                             />
                           </div>
 
-                          <div className="lg:col-span-5">
+                          <div className="cc-artifact-ch4">
                             <ChamberAssetFrame
                               entryProgress={entryProgress}
                               exitProgress={exitProgress}
@@ -1552,22 +1318,16 @@ export default function ExecutionOperation({ stages = [] }) {
                               entryEnd={assetEnd}
                               animate={isPinnedMode}
                             >
-                              <VerificationInstrumentAsset
-                                isActive={isActive}
-                                reducedMotion={Boolean(shouldReduceMotion)}
-                                selectedId={verificationId}
-                                onSelect={setVerificationId}
-                              />
+                              <ErrorBoundary fallbackLabel="Verification Instrument temporarily unavailable.">
+                                <VerificationInstrumentAsset
+                                  isActive={isActive}
+                                  reducedMotion={Boolean(shouldReduceMotion)}
+                                  selectedId={verificationId}
+                                  onSelect={setVerificationId}
+                                />
+                              </ErrorBoundary>
                             </ChamberAssetFrame>
                           </div>
-
-                          <CheckpointSidePanel
-                            activeCheckpoint={activeCheckpoint}
-                            progress={entryProgress}
-                            entryStart={specStart}
-                            entryEnd={specEnd}
-                            animate={isPinnedMode}
-                          />
                         </div>
                       )}
                     </ChamberSceneContent>

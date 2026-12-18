@@ -1,0 +1,694 @@
+/* ============================================================================
+   THE CONTINENTAL — FOUR CHAMBERS OF CRAFT
+   Unified Editorial Typography, Palette, 2.5D Room Depth & Tailored Layouts
+   ============================================================================ */
+
+:root {
+  --cc-ivory: #E8E3DA;
+  --cc-silver: #B9B8B4;
+  --cc-muted: #9F9FA5;
+  --cc-brass: #B59B7D;
+  --cc-crimson-deep: #780000;
+  --cc-crimson: #C1121F;
+  --cc-obsidian: #080808;
+  --cc-gunmetal: #25262B;
+
+  --cc-font-display: 'Oswald', sans-serif;
+  --cc-font-serif: 'Cormorant Garamond', Georgia, serif;
+  --cc-font-body: 'Inter', 'Manrope', sans-serif;
+  --cc-font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}
+
+/* ── Photorealistic Continental Architectural Chamber Backdrop ───────────── */
+.cc-room-rear,
+.cc-room-fg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.cc-room-rear {
+  inset: -1% -6%;
+  z-index: 0;
+}
+
+.cc-room-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-room-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Localized gradient strictly behind the narrative region so architectural
+   photography and exhibition lighting remain vivid across the rest of the room */
+.cc-room-readability-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cc-room-readability-scrim--left {
+  background:
+    linear-gradient(90deg, rgba(7, 7, 8, 0.76) 0%, rgba(7, 7, 8, 0.36) 42%, transparent 64%),
+    linear-gradient(180deg, rgba(7, 7, 8, 0.34) 0%, transparent 16%, transparent 84%, rgba(7, 7, 8, 0.44) 100%);
+}
+
+.cc-room-readability-scrim--right {
+  background:
+    linear-gradient(270deg, rgba(7, 7, 8, 0.78) 0%, rgba(7, 7, 8, 0.36) 40%, transparent 62%),
+    linear-gradient(180deg, rgba(7, 7, 8, 0.34) 0%, transparent 16%, transparent 84%, rgba(7, 7, 8, 0.44) 100%);
+}
+
+.cc-room-fg {
+  z-index: 3;
+}
+
+.cc-room-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 84% 82% at 50% 50%, transparent 56%, rgba(5, 5, 6, 0.42) 100%);
+}
+
+/* Chamber-specific calibrated artifact spotlights (no washed-out haze) */
+.cc-room-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-room-spot--archive {
+  background:
+    radial-gradient(ellipse 46% 58% at 73% 48%, rgba(224, 182, 126, 0.16) 0%, rgba(181, 155, 125, 0.05) 45%, transparent 74%),
+    radial-gradient(ellipse 30% 22% at 73% 84%, rgba(193, 18, 31, 0.08) 0%, transparent 70%);
+}
+
+.cc-room-spot--study {
+  background:
+    radial-gradient(ellipse 48% 60% at 73% 46%, rgba(235, 198, 144, 0.18) 0%, rgba(181, 155, 125, 0.06) 46%, transparent 76%),
+    radial-gradient(ellipse 28% 20% at 73% 82%, rgba(193, 18, 31, 0.07) 0%, transparent 70%);
+}
+
+.cc-room-spot--workshop {
+  background:
+    radial-gradient(ellipse 50% 62% at 32% 52%, rgba(236, 198, 146, 0.19) 0%, rgba(181, 155, 125, 0.07) 48%, transparent 76%),
+    radial-gradient(ellipse 34% 22% at 32% 84%, rgba(193, 18, 31, 0.11) 0%, transparent 72%);
+}
+
+.cc-room-spot--lab {
+  background:
+    radial-gradient(ellipse 48% 58% at 74% 48%, rgba(212, 224, 240, 0.16) 0%, rgba(185, 184, 180, 0.05) 46%, transparent 76%),
+    radial-gradient(ellipse 30% 20% at 74% 83%, rgba(193, 18, 31, 0.10) 0%, transparent 72%);
+}
+
+/* Architectural Nero Marquina + Antique Brass Doorway Threshold Partition */
+.op-chamber-seam {
+  width: 22px !important;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 6, 7, 0.92) 0%,
+    rgba(16, 15, 16, 0.98) 38%,
+    rgba(28, 25, 24, 0.96) 50%,
+    rgba(16, 15, 16, 0.98) 62%,
+    rgba(6, 6, 7, 0.92) 100%
+  );
+  border-left: 1px solid rgba(181, 155, 125, 0.28);
+  border-right: 1px solid rgba(181, 155, 125, 0.28);
+  box-shadow:
+    -24px 0 42px rgba(0, 0, 0, 0.85),
+    24px 0 42px rgba(0, 0, 0, 0.85);
+}
+
+.op-chamber-seam-core {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent 6%,
+    rgba(181, 155, 125, 0.45) 18%,
+    rgba(193, 18, 31, 0.62) 50%,
+    rgba(181, 155, 125, 0.45) 82%,
+    transparent 94%
+  );
+  box-shadow: 0 0 14px rgba(193, 18, 31, 0.35);
+}
+
+/* ── Unified Chapter Metadata + Numeral + Title Lockup ────────────────────── */
+.cc-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cc-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--cc-font-mono);
+  font-size: clamp(0.68rem, 0.78vw, 0.84rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.cc-meta-chamber {
+  color: var(--cc-brass);
+  font-weight: 600;
+}
+
+.cc-meta-sep {
+  color: rgba(181, 155, 125, 0.4);
+}
+
+.cc-meta-sub {
+  color: var(--cc-silver);
+  font-weight: 500;
+}
+
+.cc-title-lockup {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: clamp(0.75rem, 1.35vw, 1.3rem);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Sculpted Forged Titanium Numeral Container */
+.cc-numeral-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.cc-numeral-wrap--standard .cc-numeral-frame {
+  height: clamp(56px, 5vw, 88px);
+}
+
+.cc-numeral-wrap--compact .cc-numeral-frame {
+  height: clamp(52px, 4.6vw, 80px);
+}
+
+.cc-numeral-frame {
+  position: relative;
+  width: auto;
+  overflow: visible;
+}
+
+.cc-numeral-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.82));
+}
+
+.cc-numeral-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.cc-numeral-sheen-beam {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  width: 44%;
+  transform: skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(228, 221, 213, 0.14) 28%,
+    rgba(255, 244, 226, 0.72) 50%,
+    rgba(193, 18, 31, 0.22) 72%,
+    transparent 100%
+  );
+}
+
+/* Main Cinematic Display Heading */
+.cc-heading-display {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--cc-font-display);
+  font-weight: 600;
+  font-size: clamp(2.15rem, 3.45vw, 4.15rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cc-ivory);
+  display: flex;
+  flex-direction: column;
+  gap: 0.04em;
+}
+
+.cc-title-lockup--compact .cc-heading-display {
+  font-size: clamp(2.05rem, 3.25vw, 3.85rem);
+}
+
+.cc-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  max-width: 100%;
+}
+
+.cc-line-inner {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  white-space: normal;
+  max-width: 100%;
+}
+
+.cc-word-nowrap {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.cc-char {
+  display: inline-block;
+  color: var(--cc-ivory);
+  will-change: transform, opacity;
+}
+
+.cc-char--crimson {
+  color: var(--cc-crimson);
+}
+
+/* ── Unboxed Editorial Statement & Body Narrative ─────────────────────────── */
+.cc-editorial-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-left: clamp(0.85rem, 1.3vw, 1.25rem);
+  border-left: 1px solid rgba(181, 155, 125, 0.34);
+}
+
+.cc-editorial-rule {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 22px;
+  background: var(--cc-crimson);
+  box-shadow: 0 0 8px rgba(193, 18, 31, 0.55);
+}
+
+.cc-editorial-quote {
+  margin: 0;
+  font-family: var(--cc-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.75vw, 1.82rem);
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+  color: var(--cc-ivory);
+}
+
+.cc-editorial-body {
+  margin: 0;
+  font-family: var(--cc-font-body);
+  font-weight: 400;
+  font-size: clamp(0.92rem, 1.02vw, 1.08rem);
+  line-height: 1.56;
+  color: var(--cc-silver);
+  max-width: 52ch;
+}
+
+/* Compact Architectural Project Spec Plaque (No bulky dashboard cards) */
+.cc-spec-plaque {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(181, 155, 125, 0.22);
+}
+
+.cc-spec-kicker {
+  font-family: var(--cc-font-mono);
+  font-size: clamp(0.68rem, 0.72vw, 0.78rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cc-brass);
+}
+
+.cc-spec-name {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1rem, 1.15vw, 1.22rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cc-ivory);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 180ms ease;
+}
+
+.cc-spec-name:hover {
+  color: #ffffff;
+}
+
+.cc-spec-summary {
+  margin: 0;
+  font-family: var(--cc-font-body);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--cc-muted);
+  max-width: 54ch;
+}
+
+.cc-spec-toggle {
+  font-family: var(--cc-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cc-silver);
+  background: transparent;
+  border: 1px solid rgba(181, 155, 125, 0.28);
+  padding: 0.34rem 0.68rem;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.cc-spec-toggle:hover,
+.cc-spec-toggle:focus-visible {
+  color: var(--cc-ivory);
+  border-color: rgba(181, 155, 125, 0.62);
+  background: rgba(181, 155, 125, 0.08);
+  outline: none;
+}
+
+.cc-spec-drawer-inline {
+  margin-top: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(12, 12, 14, 0.76);
+  border-left: 2px solid rgba(181, 155, 125, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+/* ── TAILORED COMPOSITIONS FOR ALL FOUR CHAMBERS ──────────────────────────── */
+.cc-stage-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: 5.1rem clamp(1.35rem, 3.2vw, 3.25rem) 2.2rem;
+}
+
+/* CHAMBER 01 — Investigation Archive: 44% Narrative / 56% Artifact */
+.cc-grid-ch1 {
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3.2vw, 3.5rem);
+}
+
+/* Matched warm library contact grounding for Living Dossier inside Archive */
+.cc-artifact-ch1 {
+  filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.88)) drop-shadow(0 6px 18px rgba(140, 107, 67, 0.14)) brightness(1.06) contrast(1.03);
+}
+
+/* CHAMBER 02 — Private Architect's Study: 45% Narrative / 55% Artifact + Ledger */
+.cc-stack-ch2 {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.6vh, 1.35rem);
+}
+
+.cc-grid-ch2 {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  align-items: center;
+  gap: clamp(1.4rem, 3vw, 3.1rem);
+}
+
+.cc-artifact-ch2 {
+  filter: drop-shadow(0 30px 56px rgba(0, 0, 0, 0.90)) drop-shadow(0 4px 16px rgba(181, 155, 125, 0.16)) brightness(1.10) contrast(1.04);
+}
+
+/* CHAMBER 03 — Mechanical Workshop: 60% Prominent Engine (Left) / 40% Narrative (Right) */
+.cc-stack-ch3 {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.5vh, 1.25rem);
+}
+
+.cc-grid-ch3 {
+  display: grid;
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  align-items: center;
+  gap: clamp(1.2rem, 2.5vw, 2.6rem);
+}
+
+.cc-engine-prominent {
+  width: 100%;
+  min-height: clamp(340px, 49vh, 520px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  filter: drop-shadow(0 28px 52px rgba(0, 0, 0, 0.88));
+}
+
+.cc-engine-prominent .modular-engine-shell {
+  min-height: clamp(330px, 46vh, 490px);
+}
+
+.cc-engine-prominent .modular-engine-stage {
+  height: clamp(330px, 46vh, 490px);
+}
+
+.cc-ch3-controls-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+/* CHAMBER 04 — Verification Laboratory: 2-Column 46% Narrative+Checkpoints / 54% Artifact */
+.cc-grid-ch4 {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: center;
+  gap: clamp(1.4rem, 3vw, 3.2rem);
+}
+
+.cc-ch4-left {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.35vh, 1.1rem);
+}
+
+.cc-ch4-checkpoints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cc-checkpoint-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.55rem 0.65rem;
+  background: rgba(16, 17, 20, 0.72);
+  border: 1px solid rgba(181, 155, 125, 0.22);
+  border-top: 2px solid rgba(181, 155, 125, 0.28);
+  color: var(--cc-silver);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.cc-checkpoint-tab:hover {
+  border-color: rgba(181, 155, 125, 0.52);
+  background: rgba(26, 27, 32, 0.85);
+}
+
+.cc-checkpoint-tab.is-active {
+  background: rgba(22, 16, 18, 0.86);
+  border-color: rgba(193, 18, 31, 0.62);
+  border-top-color: var(--cc-crimson);
+  color: var(--cc-ivory);
+}
+
+.cc-checkpoint-code {
+  font-family: var(--cc-font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--cc-brass);
+}
+
+.cc-checkpoint-tab.is-active .cc-checkpoint-code {
+  color: var(--cc-crimson);
+}
+
+.cc-checkpoint-name {
+  font-family: var(--cc-font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.cc-ch4-explanation {
+  padding: 0.62rem 0.85rem;
+  background: rgba(14, 15, 18, 0.72);
+  border-left: 2px solid var(--cc-crimson);
+  border-bottom: 1px solid rgba(181, 155, 125, 0.16);
+}
+
+.cc-ch4-explanation-title {
+  margin: 0 0 0.2rem;
+  font-family: var(--cc-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cc-brass);
+}
+
+.cc-ch4-explanation-copy {
+  margin: 0;
+  font-family: var(--cc-font-body);
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--cc-silver);
+}
+
+.cc-artifact-ch4 {
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.82)) brightness(1.15) contrast(1.06);
+}
+
+/* On desktop horizontal showcase, hide duplicate lower box inside VerificationInstrumentAsset */
+@media (min-width: 1024px) {
+  .op-h-scene[data-stage-index="3"] .art-object-inscription {
+    display: none;
+  }
+}
+
+/* ── Compact Laptop Height Adjustments (1280x720 / 1366x768) ──────────────── */
+@media (max-height: 820px) and (min-width: 1024px) {
+  .cc-stage-shell {
+    padding-top: 4.1rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .cc-heading-display {
+    font-size: clamp(2.3rem, 3.65vw, 3.9rem);
+  }
+
+  .cc-title-lockup--compact .cc-heading-display {
+    font-size: clamp(2.1rem, 3.3vw, 3.45rem);
+  }
+
+  .cc-numeral-wrap--standard .cc-numeral-frame {
+    height: clamp(56px, 5vw, 82px);
+  }
+
+  .cc-numeral-wrap--compact .cc-numeral-frame {
+    height: clamp(52px, 4.5vw, 76px);
+  }
+
+  .cc-engine-prominent,
+  .cc-engine-prominent .modular-engine-shell,
+  .cc-engine-prominent .modular-engine-stage {
+    min-height: 295px;
+    height: 315px;
+  }
+}
+
+/* ── Tablet & Mobile Responsive Rules (< 1024px) ─────────────────────────── */
+@media (max-width: 1023px) {
+  .cc-stage-shell {
+    padding: 3.4rem 1.15rem 2.2rem;
+  }
+
+  .cc-grid-ch1,
+  .cc-grid-ch2,
+  .cc-grid-ch3,
+  .cc-grid-ch4 {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  /* Keep narrative/numeral lockup first on mobile/tablet even in Chamber 03 */
+  .cc-grid-ch3 > :last-child {
+    order: -1;
+  }
+
+  .cc-engine-prominent,
+  .cc-engine-prominent .modular-engine-shell,
+  .cc-engine-prominent .modular-engine-stage {
+    min-height: 270px;
+    height: 290px;
+  }
+
+  .cc-heading-display,
+  .cc-title-lockup--compact .cc-heading-display {
+    font-size: clamp(2.15rem, 6.2vw, 3.3rem);
+  }
+
+  .cc-numeral-wrap--standard .cc-numeral-frame,
+  .cc-numeral-wrap--compact .cc-numeral-frame {
+    height: clamp(54px, 11vw, 78px);
+  }
+
+  .cc-ch4-checkpoints {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .cc-room-readability-scrim--left,
+  .cc-room-readability-scrim--right {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 7, 8, 0.82) 0%,
+      rgba(7, 7, 8, 0.54) 50%,
+      rgba(7, 7, 8, 0.34) 100%
+    );
+  }
+
+  .cc-line-inner {
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Reduced Motion & Static Accessibility ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cc-numeral-sheen {
+    display: none;
+  }
+
+  .cc-room-rear,
+  .cc-room-fg,
+  .cc-char {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -25,3 +25,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local archival masters, validation screenshots & local pipeline scripts
+generated_assets/
+docs/validation/
+scripts/
+public/environments/**/background-master.png

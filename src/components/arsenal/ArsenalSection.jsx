@@ -5,11 +5,6 @@ import ArsenalAtmosphere from './ArsenalAtmosphere';
 import ArsenalEntrance from './ArsenalEntrance';
 import ArmoryNavRail from './ArmoryNavRail';
 import EliteFiveWall from './EliteFiveWall';
-import DevelopmentRack from './DevelopmentRack';
-import IntelligenceDivision from './IntelligenceDivision';
-import CreativeWorkshop from './CreativeWorkshop';
-import OperationsVault from './OperationsVault';
-import EngineeringDisciplines from './EngineeringDisciplines';
 import InspectionDrawer from './InspectionDrawer';
 import { ARMORY_BAYS } from './arsenalTools';
 import { getConnectionsForItem } from './arsenalRelationships';
@@ -115,10 +110,6 @@ export default function ArsenalSection() {
     scrollToBayId('arsenal-bay-elite', 'elite');
   }, [scrollToBayId]);
 
-  const handleViewDisciplines = useCallback(() => {
-    scrollToBayId('arsenal-bay-disciplines', 'disciplines');
-  }, [scrollToBayId]);
-
   const handleJumpToBay = useCallback(
     (bay) => {
       scrollToBayId(bay.anchorId, bay.id);
@@ -181,69 +172,18 @@ export default function ArsenalSection() {
 
       <div className="ae-container">
         {/* BLOCK 01 — ENTRANCE ROOM VIEW */}
-        <ArsenalEntrance
-          reducedMotion={shouldReduceMotion}
-          onEnterArmory={handleEnterArmory}
-          onViewDisciplines={handleViewDisciplines}
-          onSelectTool={handleSelectItem}
-        />
+        <ArsenalEntrance onEnterArmory={handleEnterArmory} />
 
         {/* SLIM STICKY ARMORY NAVIGATION STRIP */}
         <ArmoryNavRail activeBay={activeBay} onJumpToBay={handleJumpToBay} />
 
-        {/* CONTINUOUS VERTICALLY SCROLLING ARCHITECTURAL BAYS */}
+        {/* ELITE FIVE GALLERY WALL */}
         <div className="ae-gallery-stream">
           {/* BLOCK 02 / BAY 01 — THE ELITE FIVE */}
           <EliteFiveWall
             reducedMotion={shouldReduceMotion}
             selectedId={activeItem?.id || null}
             activeThreadId={activeThreadId}
-            connectedIds={connectedIds}
-            onSelectItem={handleSelectItem}
-            onHoverId={setHoveredId}
-          />
-
-          {/* BLOCK 03 / BAY 02 — THE DEVELOPMENT ARMORY */}
-          <DevelopmentRack
-            reducedMotion={shouldReduceMotion}
-            selectedId={activeItem?.id || null}
-            connectedIds={connectedIds}
-            onSelectItem={handleSelectItem}
-            onHoverId={setHoveredId}
-          />
-
-          {/* BLOCK 04 / BAY 03 — THE INTELLIGENCE DIVISION */}
-          <IntelligenceDivision
-            reducedMotion={shouldReduceMotion}
-            selectedId={activeItem?.id || null}
-            activeThreadId={activeThreadId}
-            connectedIds={connectedIds}
-            onSelectItem={handleSelectItem}
-            onHoverId={setHoveredId}
-          />
-
-          {/* BLOCK 05 / BAY 04 — THE CREATIVE WORKSHOP */}
-          <CreativeWorkshop
-            reducedMotion={shouldReduceMotion}
-            selectedId={activeItem?.id || null}
-            connectedIds={connectedIds}
-            onSelectItem={handleSelectItem}
-            onHoverId={setHoveredId}
-          />
-
-          {/* BLOCK 06 / BAY 05 — THE OPERATIONS VAULT */}
-          <OperationsVault
-            reducedMotion={shouldReduceMotion}
-            selectedId={activeItem?.id || null}
-            connectedIds={connectedIds}
-            onSelectItem={handleSelectItem}
-            onHoverId={setHoveredId}
-          />
-
-          {/* BLOCK 07 / BAY 06 — ENGINEERING DISCIPLINES */}
-          <EngineeringDisciplines
-            reducedMotion={shouldReduceMotion}
-            selectedId={activeItem?.id || null}
             connectedIds={connectedIds}
             onSelectItem={handleSelectItem}
             onHoverId={setHoveredId}
