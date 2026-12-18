@@ -4,8 +4,8 @@ import ErrorBoundary from '../../ui/ErrorBoundary';
 
 const ExecutionCoreCanvas = lazy(() => import('./ExecutionCoreCanvas'));
 
-const DESKTOP_FALLBACK_SRC = '/execution-core/execution_core_assembled_2k.webp';
-const MOBILE_FALLBACK_SRC = '/execution-core/execution_core_mobile_fallback.webp';
+const DESKTOP_FALLBACK_SRC = `${import.meta.env.BASE_URL}execution-core/execution_core_assembled_2k.webp`;
+const MOBILE_FALLBACK_SRC = `${import.meta.env.BASE_URL}execution-core/execution_core_mobile_fallback.webp`;
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;

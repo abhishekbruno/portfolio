@@ -5,8 +5,8 @@ import './modularEngine.css';
 
 const ModularEngineCanvas = lazy(() => import('./ModularEngineCanvas'));
 
-const FALLBACK_WEBP_SRC = '/modular-engine/modular_engine_fallback.webp';
-const FALLBACK_PNG_SRC = '/modular-engine/modular_engine_fallback.png';
+const FALLBACK_WEBP_SRC = `${import.meta.env.BASE_URL}modular-engine/modular_engine_fallback.webp`;
+const FALLBACK_PNG_SRC = `${import.meta.env.BASE_URL}modular-engine/modular_engine_fallback.png`;
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;

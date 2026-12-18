@@ -576,9 +576,9 @@ export default function ExecutionOperation({ stages = [] }) {
         {/* Layered Architectural Nero Marquina & Brass Exhibition Environment */}
         <div className="op-sanctum-backdrop" aria-hidden="true">
           <picture className="op-sanctum-bg-picture">
-            <source media="(max-width: 767px)" srcSet="/execution-core/sanctum_backdrop_mobile.webp" />
+            <source media="(max-width: 767px)" srcSet={`${import.meta.env.BASE_URL}execution-core/sanctum_backdrop_mobile.webp`} />
             <img
-              src="/execution-core/sanctum_backdrop.webp"
+              src={`${import.meta.env.BASE_URL}execution-core/sanctum_backdrop.webp`}
               alt=""
               className="op-sanctum-bg-img"
               decoding="async"
@@ -589,7 +589,7 @@ export default function ExecutionOperation({ stages = [] }) {
             style={shouldReduceMotion ? undefined : { y: introSweepY, opacity: introVeilOpacity }}
           >
             <img
-              src="/execution-core/sanctum_pillars_overlay.webp"
+              src={`${import.meta.env.BASE_URL}execution-core/sanctum_pillars_overlay.webp`}
               alt=""
               className="op-sanctum-pillars-img"
               decoding="async"

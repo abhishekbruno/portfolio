@@ -4,11 +4,11 @@ import './livingDossier.css';
 
 const IMG_W = 819;
 const IMG_H = 1024;
-const EXACT_DOSSIER_SRC = '/dossier/living-dossier-reference.jpg';
-const ALPHA_MASK_SRC = '/dossier/dossier-alpha-mask.png';
-const DESK_SHADOW_SRC = '/dossier/dossier-desk-shadow.png';
-const SILVER_RIM_SRC = '/dossier/dossier-silver-rim.png';
-const METAL_SHEEN_SRC = '/dossier/dossier-metal-sheen.png';
+const EXACT_DOSSIER_SRC = `${import.meta.env.BASE_URL}dossier/living-dossier-reference.jpg`;
+const ALPHA_MASK_SRC = `${import.meta.env.BASE_URL}dossier/dossier-alpha-mask.png`;
+const DESK_SHADOW_SRC = `${import.meta.env.BASE_URL}dossier/dossier-desk-shadow.png`;
+const SILVER_RIM_SRC = `${import.meta.env.BASE_URL}dossier/dossier-silver-rim.png`;
+const METAL_SHEEN_SRC = `${import.meta.env.BASE_URL}dossier/dossier-metal-sheen.png`;
 
 // Exact painted magnifying glass aperture coordinates measured in 819x1024 space
 const REST_LOUPE = { x: 362, y: 668 };
