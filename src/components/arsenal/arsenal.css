@@ -310,9 +310,9 @@
 
 
 /* --------------------------------------------------------------------------
-   THE CONTINENTAL — ENGINEERING ARMORY (TRUE ASCII TERMINAL REDESIGN)
-   Palette: Primary #080708 · Secondary #16090C · Dark Crimson #50131C ·
-            Signal Crimson #A62B36 · Glyphs #DED9D2 / #77716F / #F5F0E8
+   THE CONTINENTAL — CLASSIFIED ENGINEERING SYSTEMS (HIGH-DENSITY ASCII REBUILD)
+   Palette: BG #080709 · Haze #21090E · Primary #E7E2D9 · Secondary #AAA49D ·
+            Shadow #65605F · Border #77716C · Crimson #B52B3B · Active #F4EFE7
    -------------------------------------------------------------------------- */
 .ascii-armory-section {
   position: relative;
@@ -320,15 +320,15 @@
   max-width: 100vw;
   margin-left: calc(50% - 50vw);
   overflow: hidden;
-  padding: clamp(3rem, 5vw, 4.6rem) clamp(1rem, 3vw, 2.5rem) clamp(2.6rem, 4vw, 3.8rem);
-  background: #080708;
-  border-top: 1px solid rgba(166, 43, 54, 0.28);
-  border-bottom: 1px solid rgba(166, 43, 54, 0.28);
+  padding: clamp(2.6rem, 4.2vw, 3.8rem) clamp(1rem, 3vw, 2.5rem) clamp(2.2rem, 3.6vw, 3.2rem);
+  scroll-margin-top: 6.5rem;
+  background: #080709;
+  border-top: 1px solid rgba(181, 43, 59, 0.3);
+  border-bottom: 1px solid rgba(181, 43, 59, 0.3);
   font-family: 'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace;
   isolation: isolate;
 }
 
-/* Unreal Engine Abstract Crimson-Black Atmospheric Backdrop */
 .ascii-bg-layer {
   position: absolute;
   inset: 0;
@@ -341,17 +341,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.92;
-  filter: saturate(1.12) contrast(1.08);
+  opacity: 0.78;
 }
 
 .ascii-bg-overlay {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 68% 58% at 22% 24%, rgba(110, 18, 30, 0.44) 0%, transparent 66%),
-    radial-gradient(ellipse 56% 52% at 84% 78%, rgba(80, 19, 28, 0.34) 0%, transparent 68%),
-    linear-gradient(180deg, rgba(8, 7, 8, 0.9) 0%, rgba(22, 9, 12, 0.36) 22%, rgba(8, 7, 8, 0.38) 82%, rgba(8, 7, 8, 0.94) 100%);
+    radial-gradient(ellipse 64% 52% at 50% 48%, rgba(8, 7, 9, 0.62) 0%, rgba(33, 9, 14, 0.56) 72%, rgba(8, 7, 9, 0.94) 100%),
+    linear-gradient(180deg, rgba(8, 7, 9, 0.92) 0%, rgba(8, 7, 9, 0.16) 18%, rgba(8, 7, 9, 0.18) 82%, rgba(8, 7, 9, 0.94) 100%);
 }
 
 .ascii-bg-scanlines {
@@ -359,26 +357,12 @@
   inset: 0;
   background: repeating-linear-gradient(
     0deg,
-    rgba(255, 240, 232, 0.015) 0px,
-    rgba(255, 240, 232, 0.015) 1px,
+    rgba(244, 239, 231, 0.014) 0px,
+    rgba(244, 239, 231, 0.014) 1px,
     transparent 1px,
     transparent 4px
   );
 }
-
-.ascii-bg-fragments {
-  position: absolute;
-  inset: 0;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: rgba(166, 43, 54, 0.22);
-}
-
-.ascii-frag { position: absolute; }
-.ascii-frag--1 { top: 8%; left: 3%; }
-.ascii-frag--2 { top: 14%; right: 4%; }
-.ascii-frag--3 { bottom: 16%; left: 4%; }
-.ascii-frag--4 { bottom: 10%; right: 4%; }
 
 .ascii-inner {
   position: relative;
@@ -388,144 +372,145 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1.6rem, 2.8vw, 2.4rem);
+  gap: clamp(1.3rem, 2.2vw, 1.9rem);
 }
 
-/* Shared Thin Double-Line Terminal Frame Chrome */
-.ascii-border-outer {
+/* Open-Edge Technical Corner Ticks (No Heavy Closed Card Box!) */
+.ascii-tick {
   position: absolute;
-  inset: 0;
-  border: 1px solid rgba(222, 217, 210, 0.56);
+  width: 14px;
+  height: 14px;
+  border-color: rgba(231, 226, 217, 0.72);
   pointer-events: none;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.22s ease, width 0.22s ease, height 0.22s ease;
 }
+.ascii-tick--tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
+.ascii-tick--tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; }
+.ascii-tick--bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; }
+.ascii-tick--br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
 
-.ascii-border-inner {
+.ascii-node-hairline {
   position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(166, 43, 54, 0.42);
+  inset: 4px;
+  border: 1px solid rgba(119, 113, 108, 0.34);
   pointer-events: none;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.22s ease;
 }
 
-.ascii-corner {
-  position: absolute;
-  font-size: 12px;
-  line-height: 1;
-  color: rgba(245, 240, 232, 0.72);
-  pointer-events: none;
-}
-.ascii-corner--tl { top: -3px; left: -2px; }
-.ascii-corner--tr { top: -3px; right: -2px; }
-.ascii-corner--bl { bottom: -3px; left: -2px; }
-.ascii-corner--br { bottom: -3px; right: -2px; }
-
-/* Title Box */
+/* Header */
 .ascii-title-box {
   position: relative;
-  padding: clamp(1rem, 1.8vw, 1.35rem) clamp(2rem, 4.5vw, 3.8rem);
-  background: rgba(12, 8, 10, 0.78);
+  padding: clamp(0.75rem, 1.3vw, 1.05rem) clamp(1.8rem, 4vw, 3.2rem);
+  background: rgba(10, 8, 9, 0.65);
   text-align: center;
-  min-width: min(460px, 90vw);
+  min-width: min(440px, 90vw);
 }
 
 .ascii-title {
   margin: 0;
-  font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #f5f0e8;
-  line-height: 1.15;
+  letter-spacing: 0.14em;
+  color: #f4efe7;
+  line-height: 1.1;
 }
 
 .ascii-title-divider {
   display: block;
   width: 100%;
   height: 1px;
-  margin: 0.55rem 0 0.45rem;
-  background: linear-gradient(90deg, transparent, rgba(166, 43, 54, 0.75), transparent);
+  margin: 0.45rem 0 0.38rem;
+  background: linear-gradient(90deg, transparent, rgba(181, 43, 59, 0.85), transparent);
 }
 
 .ascii-subtitle {
   margin: 0;
-  font-size: clamp(0.76rem, 0.95vw, 0.9rem);
+  font-size: clamp(0.7rem, 0.85vw, 0.82rem);
   font-weight: 500;
-  letter-spacing: 0.34em;
-  color: #d05e68;
+  letter-spacing: 0.28em;
+  color: #c85260;
 }
 
-/* Reference A: Exact 3-Above-2 Equal-Weight Matrix */
+/* Tight Balanced 3-Above-2 Grid */
 .ascii-matrix {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
 }
 
 .ascii-row {
   width: 100%;
   display: grid;
-  gap: clamp(1rem, 2vw, 1.65rem);
+  gap: clamp(1.1rem, 2.4vw, 2.2rem);
   justify-content: center;
 }
 
 .ascii-row--top {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 320px));
 }
 
 .ascii-row--bottom {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(780px, 100%);
+  grid-template-columns: repeat(2, minmax(0, 320px));
 }
 
-/* Terminal Display Card — Thin Double-Line Border, NO Metallic Housing */
+/* Compact Open-Edge Terminal Node (260-320px x ~238px, 65% ASCII area) */
 .ascii-terminal-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 1.05rem 1rem 1.15rem;
-  background: rgba(11, 8, 9, 0.76);
+  padding: 0.72rem 0.9rem 0.78rem;
+  background: rgba(11, 8, 10, 0.56);
   border: 0;
   color: inherit;
   cursor: pointer;
-  min-height: clamp(255px, 24vw, 315px);
-  transition: transform 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+  min-height: 242px;
+  transition: transform 0.22s ease, background 0.22s ease, opacity 0.22s ease;
 }
 
 .ascii-terminal-card:hover,
 .ascii-terminal-card:focus-visible {
-  transform: translateY(-3px);
-  background: rgba(24, 10, 13, 0.86);
+  transform: translateY(-2px);
+  background: rgba(28, 10, 14, 0.72);
   outline: none;
 }
 
-.ascii-terminal-card:hover .ascii-border-outer,
-.ascii-terminal-card:focus-visible .ascii-border-outer,
-.ascii-terminal-card.is-selected .ascii-border-outer {
-  border-color: #f5f0e8;
+.ascii-terminal-card:hover .ascii-tick,
+.ascii-terminal-card:focus-visible .ascii-tick,
+.ascii-terminal-card.is-selected .ascii-tick {
+  border-color: #b52b3b;
+  width: 20px;
+  height: 20px;
 }
 
-.ascii-terminal-card:hover .ascii-border-inner,
-.ascii-terminal-card.is-selected .ascii-border-inner,
-.ascii-terminal-card.is-connected .ascii-border-inner {
-  border-color: #c93846;
+.ascii-terminal-card:hover .ascii-node-hairline,
+.ascii-terminal-card.is-selected .ascii-node-hairline,
+.ascii-terminal-card.is-connected .ascii-node-hairline {
+  border-color: rgba(231, 226, 217, 0.65);
 }
 
 .ascii-terminal-card.is-dimmed {
-  opacity: 0.48;
+  opacity: 0.45;
+}
+
+.ascii-node-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
 }
 
 .ascii-card-index {
-  position: absolute;
-  top: 13px;
-  left: 16px;
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  color: #a62b36;
+  color: #cf5664;
   font-weight: 700;
+}
+
+.ascii-card-status {
+  color: rgba(170, 164, 157, 0.76);
 }
 
 .ascii-canvas-wrap {
@@ -533,8 +518,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: clamp(148px, 14vw, 195px);
-  margin-top: 0.65rem;
+  height: 158px;
+  margin: 0.22rem 0;
 }
 
 .ascii-emblem-canvas {
@@ -544,38 +529,39 @@
 }
 
 .ascii-dashed-rule {
-  width: 82%;
+  width: 90%;
   height: 0;
-  margin: 0.65rem 0 0.72rem;
-  border-top: 1px dashed rgba(166, 43, 54, 0.58);
+  margin: 0.25rem 0 0.42rem;
+  border-top: 1px dashed rgba(181, 43, 59, 0.62);
 }
 
 .ascii-card-meta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.22rem;
+  gap: 0.14rem;
   text-align: center;
 }
 
 .ascii-card-title {
-  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  font-size: 0.96rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #f5f0e8;
+  letter-spacing: 0.12em;
+  color: #f4efe7;
 }
 
 .ascii-card-sub {
-  font-size: clamp(0.62rem, 0.72vw, 0.72rem);
-  letter-spacing: 0.08em;
-  color: #c95f68;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: #aaa49d;
 }
 
-/* Animated Dashed ASCII Connection Pathways */
+/* Crisp High-Visibility Orthogonal ASCII Connection Infrastructure */
 .ascii-pathways {
   position: relative;
   width: 100%;
-  height: 62px;
+  max-width: 1120px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -588,37 +574,37 @@
 
 .ascii-path-line {
   fill: none;
-  stroke: rgba(166, 43, 54, 0.55);
-  stroke-width: 1.5;
-  stroke-dasharray: 8 6;
-  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+  stroke: rgba(181, 43, 59, 0.72);
+  stroke-width: 1.7;
+  stroke-dasharray: 9 5;
+  transition: stroke 0.22s ease, stroke-width 0.22s ease;
 }
 
 .ascii-path-line.is-lit {
-  stroke: #e84c5c;
-  stroke-width: 2.2;
-  animation: asciiPulseDash 1.4s linear infinite;
+  stroke: #f4efe7;
+  stroke-width: 2.3;
+  animation: asciiPulseDash 1.2s linear infinite;
 }
 
 .ascii-node-tag {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  padding: 0 0.35rem;
-  background: #0c0709;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: #9e5a60;
+  padding: 0 0.32rem;
+  background: #0a0709;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: #c85260;
 }
 .ascii-node-tag--l { left: 26%; }
 .ascii-node-tag--c { left: 50%; }
 .ascii-node-tag--r { left: 74%; }
-.ascii-node-tag.is-lit { color: #f5f0e8; }
+.ascii-node-tag.is-lit { color: #f4efe7; }
 
 .ascii-registry-footer {
-  font-size: clamp(0.64rem, 0.74vw, 0.74rem);
-  letter-spacing: 0.24em;
-  color: rgba(222, 217, 210, 0.55);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: rgba(231, 226, 217, 0.56);
   text-align: center;
 }
 
@@ -627,37 +613,27 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* Tablet & Mobile Responsive Stacking */
 @media (max-width: 960px) {
   .ascii-row--top,
   .ascii-row--bottom {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    max-width: 680px;
+    grid-template-columns: repeat(2, minmax(0, 320px));
   }
-
   .ascii-pathways {
     display: none;
   }
-
   .ascii-matrix {
     gap: 1.15rem;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .ascii-row--top,
   .ascii-row--bottom {
-    grid-template-columns: 1fr;
-    max-width: 340px;
+    grid-template-columns: minmax(0, 320px);
   }
-
   .ascii-title-box {
-    padding: 0.9rem 1.2rem;
-  }
-
-  .ascii-bg-fragments {
-    display: none;
+    min-width: min(320px, 92vw);
+    padding: 0.7rem 1.2rem;
   }
 }
 
