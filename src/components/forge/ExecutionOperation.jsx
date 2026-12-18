@@ -1353,6 +1353,7 @@ export default function ExecutionOperation({ stages = [] }) {
                                   reducedMotion={Boolean(shouldReduceMotion)}
                                   selectedId={verificationId}
                                   onSelect={setVerificationId}
+                                  entryProgress={entryProgress}
                                 />
                               </ErrorBoundary>
                             </ChamberAssetFrame>

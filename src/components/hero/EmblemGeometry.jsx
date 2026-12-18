@@ -985,17 +985,143 @@ export function createEmblemGroup({ textureQuality = 'desktop' } = {}) {
 
   // ─── PBR MATERIALS ───
 
-  // Aged Black Titanium / Blackened Steel (Front body & faceplate surface)
-  const frontTitaniumMat = new THREE.MeshStandardMaterial({
+  // Aged Black Titanium / Blackened Steel with UE 5.8-Calibrated Partially Dried Blood Smear
+  // (85-90% pristine metal visible; blood drops metalness 0.92 -> 0.04, raises dried crust roughness,
+  //  and applies subtle clearcoat sheen strictly across fresher diagonal center streaks.)
+  const frontMetalCanvas = document.createElement('canvas');
+  frontMetalCanvas.width = texSize;
+  frontMetalCanvas.height = texSize;
+  const fmc = frontMetalCanvas.getContext('2d');
+  fmc.fillStyle = 'rgb(235, 235, 235)'; // metalness ~0.92 everywhere initially
+  fmc.fillRect(0, 0, texSize, texSize);
+  const frontMetalMap = new THREE.CanvasTexture(frontMetalCanvas);
+  frontMetalMap.anisotropy = 4;
+
+  const frontClearcoatCanvas = document.createElement('canvas');
+  frontClearcoatCanvas.width = texSize;
+  frontClearcoatCanvas.height = texSize;
+  const fcc = frontClearcoatCanvas.getContext('2d');
+  fcc.fillStyle = 'rgb(0, 0, 0)';
+  fcc.fillRect(0, 0, texSize, texSize);
+  const frontClearcoatMap = new THREE.CanvasTexture(frontClearcoatCanvas);
+  frontClearcoatMap.anisotropy = 4;
+
+  const frontTitaniumMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map: frontMaps.map,
-    metalness: 0.92,
+    metalness: 1.0,
+    metalnessMap: frontMetalMap,
     roughness: 0.34,
     roughnessMap: frontMaps.roughnessMap,
     bumpMap: frontMaps.bumpMap,
-    bumpScale: 0.042,
-    envMapIntensity: 1.95
+    bumpScale: 0.045,
+    clearcoat: 1.0,
+    clearcoatMap: frontClearcoatMap,
+    clearcoatRoughness: 0.14,
+    envMapIntensity: 2.0
   });
+
+  // Asynchronously composite UE 5.8-calibrated blood PBR maps onto the exact front engraved surface
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+    const loadImg = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    Promise.all([
+      loadImg('/medallion-blood/blood_albedo.webp'),
+      loadImg('/medallion-blood/blood_mask.webp'),
+      loadImg('/medallion-blood/blood_roughness.webp'),
+      loadImg('/medallion-blood/blood_wetness.webp'),
+      loadImg('/medallion-blood/blood_normal.webp'),
+    ]).then(([alb, msk, rgh, wet, nrm]) => {
+      if (!alb || !msk || !rgh || !wet) return;
+      const sample = (im) => {
+        const c = document.createElement('canvas');
+        c.width = texSize;
+        c.height = texSize;
+        const cx = c.getContext('2d');
+        cx.drawImage(im, 0, 0, texSize, texSize);
+        return cx.getImageData(0, 0, texSize, texSize);
+      };
+      const albD = sample(alb).data;
+      const mskD = sample(msk).data;
+      const rghD = sample(rgh).data;
+      const wetD = sample(wet).data;
+      const nrmD = nrm ? sample(nrm).data : null;
+
+      const bCtx = frontMaps.map.image.getContext('2d');
+      const rCtx = frontMaps.roughnessMap.image.getContext('2d');
+      const pCtx = frontMaps.bumpMap.image.getContext('2d');
+      const bImg = bCtx.getImageData(0, 0, texSize, texSize);
+      const rImg = rCtx.getImageData(0, 0, texSize, texSize);
+      const pImg = pCtx.getImageData(0, 0, texSize, texSize);
+      const mImg = fmc.getImageData(0, 0, texSize, texSize);
+      const ccImg = fcc.getImageData(0, 0, texSize, texSize);
+
+      for (let i = 0; i < mskD.length; i += 4) {
+        const a = mskD[i] / 255;
+        // Scale base metal roughness canvas by 0.36 so pristine gunmetal keeps exact original sheen (~0.27)
+        // while blood pixels blend cleanly to true dried matte crust (0.76) / fresher streak gloss (0.20)
+        const baseR = rImg.data[i] * 0.36;
+        if (a < 0.02) {
+          const rm = Math.round(baseR);
+          rImg.data[i] = rm;
+          rImg.data[i + 1] = rm;
+          rImg.data[i + 2] = rm;
+          continue;
+        }
+        // Blend oxidized dark burgundy albedo directly onto titanium (notice base titanium is dark #16181e..#383e48)
+        bImg.data[i] = Math.round(bImg.data[i] * (1 - a) + Math.min(255, albD[i] * 2.15) * a);
+        bImg.data[i + 1] = Math.round(bImg.data[i + 1] * (1 - a) + Math.min(255, albD[i + 1] * 1.45) * a);
+        bImg.data[i + 2] = Math.round(bImg.data[i + 2] * (1 - a) + Math.min(255, albD[i + 2] * 1.45) * a);
+
+        // Non-metallic dielectric blood: drop metalness 0.92 -> 0.04 on thick smear
+        const mVal = Math.round(235 * (1 - a) + 10 * a);
+        mImg.data[i] = mVal;
+        mImg.data[i + 1] = mVal;
+        mImg.data[i + 2] = mVal;
+
+        // Variable dried crust (high roughness) vs fresher semi-wet streak (low roughness)
+        const rVal = Math.round(baseR * (1 - a) + rghD[i] * a);
+        rImg.data[i] = rVal;
+        rImg.data[i + 1] = rVal;
+        rImg.data[i + 2] = rVal;
+
+        // Coagulated micro-relief bump contribution
+        if (nrmD) {
+          const ridge = (nrmD[i] - 128) * 0.25 + a * 34;
+          const pv = Math.max(0, Math.min(255, Math.round(pImg.data[i] + ridge)));
+          pImg.data[i] = pv;
+          pImg.data[i + 1] = pv;
+          pImg.data[i + 2] = pv;
+        }
+
+        // Subtle wet clearcoat sheen strictly on fresher diagonal streak cores
+        const wVal = Math.min(255, Math.round(wetD[i] * 0.88 * a));
+        ccImg.data[i] = wVal;
+        ccImg.data[i + 1] = wVal;
+        ccImg.data[i + 2] = wVal;
+      }
+
+      bCtx.putImageData(bImg, 0, 0);
+      rCtx.putImageData(rImg, 0, 0);
+      pCtx.putImageData(pImg, 0, 0);
+      fmc.putImageData(mImg, 0, 0);
+      fcc.putImageData(ccImg, 0, 0);
+
+      frontMaps.map.needsUpdate = true;
+      frontMaps.roughnessMap.needsUpdate = true;
+      frontMaps.bumpMap.needsUpdate = true;
+      frontMetalMap.needsUpdate = true;
+      frontClearcoatMap.needsUpdate = true;
+      frontTitaniumMat.roughness = 1.0;
+      frontTitaniumMat.needsUpdate = true;
+    });
+  }
 
   // Back Aged Black Titanium (Distinct reverse engraving & patina)
   const backTitaniumMat = new THREE.MeshStandardMaterial({

@@ -38,8 +38,8 @@ export default function InspectionDrawer({
 
     const handlePointerDown = (e) => {
       if (!drawerRef.current || drawerRef.current.contains(e.target)) return;
-      // Clicking another armory mount directly switches content instead of closing
-      if (e.target.closest?.('.ae-v3-mount, .ae-nav-pill')) {
+      // Clicking another ASCII terminal card directly switches content instead of closing
+      if (e.target.closest?.('.ascii-terminal-card, .ae-nav-pill')) {
         return;
       }
       onClose?.();
@@ -82,8 +82,8 @@ export default function InspectionDrawer({
   const linkedTools =
     item.relatedToolIds?.length > 0
       ? item.relatedToolIds
-          .map((id) => ARSENAL_TOOLS.find((t) => t.id === id))
-          .filter(Boolean)
+        .map((id) => ARSENAL_TOOLS.find((t) => t.id === id))
+        .filter(Boolean)
       : [];
 
   const resolveNode = (id) =>

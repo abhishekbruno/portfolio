@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Mail, FastForward } from 'lucide-react';
+import { ArrowUpRight, Mail, FastForward, Volume2, VolumeX, Layers } from 'lucide-react';
 import { Github, Linkedin } from '../components/ui/Icons';
 import { personalInfo } from '../data/portfolio';
 import CinematicHeroLighting from '../components/hero/CinematicHeroLighting';
@@ -8,6 +8,13 @@ import InteractiveEmblem3D from '../components/hero/InteractiveEmblem3D';
 import EmblemFallback from '../components/hero/EmblemFallback';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import { RevealPhase } from '../components/hero/revealPhases';
+import {
+  HERO_QUALITY_CONFIG,
+  nextHeroQualityTier,
+  resolveInitialHeroQuality,
+  writeStoredHeroQuality,
+} from '../components/hero/heroQualityEngine';
+import { createHeroAmbientAudio } from '../components/hero/heroAmbientAudio';
 
 export default function Hero({
   onSceneReady,
@@ -18,7 +25,62 @@ export default function Hero({
   onSkip
 }) {
   const heroRef = useRef(null);
+  const envLightRef = useRef({ t: 0, lightning: 0, crimson: 0.26, moonlight: 1.0 });
+  const audioRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const [qualityTier, setQualityTier] = useState(() => resolveInitialHeroQuality());
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [prefersReduced, setPrefersReduced] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setPrefersReduced(Boolean(e.matches));
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const reducedMotionActive = Boolean(shouldReduceMotion || prefersReduced);
+  const effectiveTier = reducedMotionActive ? 'static' : qualityTier;
+  const activeQualityCfg = HERO_QUALITY_CONFIG[effectiveTier] || HERO_QUALITY_CONFIG.balanced;
+
+  // Initialize optional muted-by-default ambient nocturnal audio controller
+  useEffect(() => {
+    const audio = createHeroAmbientAudio();
+    audioRef.current = audio;
+    const onVis = () => audio.setSuspended(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      audio.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const handleCycleQuality = useCallback(() => {
+    setQualityTier((prev) => {
+      const next = nextHeroQualityTier(prev);
+      writeStoredHeroQuality(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleAudio = useCallback(async () => {
+    const next = !audioEnabled;
+    const ok = await audioRef.current?.setEnabled(next);
+    setAudioEnabled(Boolean(ok));
+  }, [audioEnabled]);
+
+  const handleThunderCue = useCallback(() => {
+    audioRef.current?.triggerThunder();
+  }, []);
+
+  const handleEnvSample = useCallback((sample) => {
+    envLightRef.current = sample;
+  }, []);
 
   // Atmosphere emerges during Phase 3 (camera transition)
   const isAtmosphereVisible =
@@ -85,7 +147,7 @@ export default function Hero({
       ref={heroRef}
       className="relative min-h-screen w-full flex items-center overflow-hidden pt-24 pb-16 border-b border-[#292929] bg-[#050608]"
     >
-      {/* ─── LAYER 1: Midnight Continental Luxury Architecture & Distant Crimson Illumination ─── */}
+      {/* ─── LAYER 1: Unreal Engine 5.8 Midnight Aftermath Live Wallpaper ─── */}
       <motion.div
         style={{ y: yDistantAmbient, opacity: shouldReduceMotion ? 1 : atmosphereOpacity }}
         className={`absolute inset-0 pointer-events-none select-none z-0 transition-opacity duration-1000 ${
@@ -93,10 +155,15 @@ export default function Hero({
         }`}
         aria-hidden="true"
       >
-        <CinematicHeroLighting layer="distant" />
+        <CinematicHeroLighting
+          layer="distant"
+          qualityTier={effectiveTier}
+          envLightRef={envLightRef}
+          reducedMotion={reducedMotionActive}
+        />
       </motion.div>
 
-      {/* ─── LAYER 2: Midground Specular Silver-Blue Sheen, Floor Stone Wash & Contrast Falloff ─── */}
+      {/* ─── LAYER 2: Foreground Dust Canvas, Haze, Optical Falloff & Sync Sampler ─── */}
       <motion.div
         style={{ y: yMidgroundHaze, opacity: shouldReduceMotion ? 1 : atmosphereOpacity }}
         className={`absolute inset-0 pointer-events-none select-none z-0 transition-opacity duration-1000 ${
@@ -104,7 +171,14 @@ export default function Hero({
         }`}
         aria-hidden="true"
       >
-        <CinematicHeroLighting layer="midground" />
+        <CinematicHeroLighting
+          layer="midground"
+          qualityTier={effectiveTier}
+          envLightRef={envLightRef}
+          onEnvSample={handleEnvSample}
+          onThunderCue={handleThunderCue}
+          reducedMotion={reducedMotionActive}
+        />
       </motion.div>
 
       {/* Top Editorial Index & Coordinates */}
@@ -150,6 +224,7 @@ export default function Hero({
             onPhaseChange={onPhaseChange}
             onComplete={onLoaderComplete}
             isSkipped={isSkipped}
+            envLightRef={envLightRef}
           />
         </ErrorBoundary>
       </motion.div>
@@ -323,12 +398,12 @@ export default function Hero({
             </a>
           </motion.div>
 
-          {/* Technical Telemetry Row Fade In */}
+          {/* Technical Telemetry & Live Environment Controls Row */}
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={isContentVisible ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.6, delay: 0.84 }}
-            className="flex items-center gap-6 pt-4 border-t border-[#292929] w-full max-w-lg"
+            className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-4 border-t border-[#292929] w-full max-w-xl"
           >
             <div className="flex items-center gap-3">
               <a
@@ -350,8 +425,36 @@ export default function Hero({
                 <Linkedin className="w-4 h-4" />
               </a>
             </div>
-            <div className="font-mono text-[10px] tracking-widest text-[#666666] uppercase">
+            <div className="font-mono text-[10px] tracking-widest text-[#888888] uppercase">
               REPOSITORIES: 12+ // STATUS: ACTIVE
+            </div>
+            <div className="mc-env-controls">
+              <button
+                type="button"
+                onClick={handleCycleQuality}
+                className={`mc-ctrl-btn ${activeQualityCfg.enableVideo ? 'is-active' : ''}`}
+                aria-label={`Environment quality: ${activeQualityCfg.label}. Click to cycle tier.`}
+                title={activeQualityCfg.description}
+                data-quality-tier={effectiveTier}
+              >
+                <Layers className="w-3 h-3 text-[#C1121F]" />
+                <span>ENV: {activeQualityCfg.label}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                className={`mc-ctrl-btn ${audioEnabled ? 'is-active' : ''}`}
+                aria-pressed={audioEnabled}
+                aria-label={audioEnabled ? 'Mute ambient rainfall audio' : 'Enable ambient rainfall audio'}
+                title="Optional procedural rain & thunder ambience (muted by default)"
+              >
+                {audioEnabled ? (
+                  <Volume2 className="w-3 h-3 text-[#C1121F]" />
+                ) : (
+                  <VolumeX className="w-3 h-3 text-[#777777]" />
+                )}
+                <span>{audioEnabled ? 'SOUND: ON' : 'SOUND: OFF'}</span>
+              </button>
             </div>
           </motion.div>
         </motion.div>

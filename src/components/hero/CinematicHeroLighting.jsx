@@ -1,25 +1,43 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import HeroAtmosphereDust from './HeroAtmosphereDust';
+import { HERO_QUALITY_CONFIG } from './heroQualityEngine';
+import { sampleMidnightLighting } from './midnightLightCues';
 import './hero-atmosphere.css';
 
 /**
- * CinematicHeroLighting — "THE MIDNIGHT CONTINENTAL"
+ * CinematicHeroLighting — "THE CONTINENTAL — MIDNIGHT AFTERMATH"
  *
- * Luxury black-marble neo-noir architectural environment for the Homepage Hero:
- * - Split cleanly into `layer="distant"` (architectural colonnade, marble veining,
- *   rear-right crimson column glow) and `layer="midground"` (vertical crimson slit,
- *   cool silver-blue specular wash around the amulet, polished dark stone floor sheen,
- *   and left-side readability vignette) so scroll parallax stays smooth.
- * - Single shared pointer listener updates GPU CSS variables on `#hero` with an
- *   idle-sleeping rAF lerp (no React state updates, no continuous animations).
+ * Replaces the static CSS/SVG colonnade background with a live Unreal Engine 5.8
+ * animated architectural environment delivered as seamless adaptive WebM VP9 tiers
+ * + static WebP fallback, foreground multi-depth dust canvas, optical peripheral
+ * falloff, left-side readability protection, offscreen/tab pause preserving currentTime,
+ * and frame-accurate lighting signal synchronization with the 3D AB Medallion.
  */
-export default function CinematicHeroLighting({ layer = 'all' }) {
-  useEffect(() => {
-    if (layer === 'midground' || typeof window === 'undefined') return;
-    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+export default function CinematicHeroLighting({
+  layer = 'all',
+  qualityTier = 'ultra',
+  envLightRef = null,
+  onEnvSample = null,
+  onThunderCue = null,
+  reducedMotion = false,
+}) {
+  const videoRef = useRef(null);
+  const [failedSrc, setFailedSrc] = useState(null);
 
+  const cfg = HERO_QUALITY_CONFIG[reducedMotion ? 'static' : qualityTier] || HERO_QUALITY_CONFIG.balanced;
+  const videoFailed = Boolean(cfg.videoSrc && failedSrc === cfg.videoSrc);
+  const shouldPlayVideo = Boolean(cfg.enableVideo && cfg.videoSrc && !videoFailed && !reducedMotion);
+
+  // Shared pointer parallax updating GPU CSS variables on #hero (idle-sleeping rAF lerp)
+  useEffect(() => {
+    if (layer === 'midground' || typeof window === 'undefined') return undefined;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
     const heroSection = document.getElementById('hero');
-    if (!heroSection || isReduced || isTouch) return;
+    if (!heroSection || reducedMotion || isTouch || !cfg.enableParallax) {
+      heroSection?.style.setProperty('--mc-px', '0');
+      heroSection?.style.setProperty('--mc-py', '0');
+      return undefined;
+    }
 
     const currentPos = { x: 0, y: 0 };
     const targetPos = { x: 0, y: 0 };
@@ -36,7 +54,6 @@ export default function CinematicHeroLighting({ layer = 'all' }) {
     const updateMotion = () => {
       const dx = targetPos.x - currentPos.x;
       const dy = targetPos.y - currentPos.y;
-
       currentPos.x += dx * LERP_FACTOR;
       currentPos.y += dy * LERP_FACTOR;
       applyVars(currentPos.x, currentPos.y);
@@ -48,7 +65,6 @@ export default function CinematicHeroLighting({ layer = 'all' }) {
         isRunning = false;
         return;
       }
-
       animId = requestAnimationFrame(updateMotion);
     };
 
@@ -61,13 +77,9 @@ export default function CinematicHeroLighting({ layer = 'all' }) {
 
     const onPointerMove = (e) => {
       const rect = heroSection.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-
-      targetPos.x = Math.max(-1, Math.min(1, nx));
-      targetPos.y = Math.max(-1, Math.min(1, ny));
+      if (!rect.width || !rect.height) return;
+      targetPos.x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      targetPos.y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
       isPointerInside = true;
       wakeLoop();
     };
@@ -89,64 +101,119 @@ export default function CinematicHeroLighting({ layer = 'all' }) {
       heroSection.style.removeProperty('--mc-px');
       heroSection.style.removeProperty('--mc-py');
     };
-  }, [layer]);
+  }, [layer, reducedMotion, cfg.enableParallax]);
+
+  // Pause/resume live video cleanly when scrolling offscreen or hiding tab (preserves currentTime!)
+  useEffect(() => {
+    if (layer === 'midground' || !shouldPlayVideo || typeof window === 'undefined') return undefined;
+    const video = videoRef.current;
+    const heroSection = document.getElementById('hero') || video;
+    if (!video) return undefined;
+
+    let inView = true;
+    let tabVisible = !document.hidden;
+
+    const syncPlayback = () => {
+      if (inView && tabVisible) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    const obs =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              syncPlayback();
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    if (heroSection) obs?.observe(heroSection);
+
+    const onVis = () => {
+      tabVisible = !document.hidden;
+      syncPlayback();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    syncPlayback();
+
+    return () => {
+      obs?.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [layer, shouldPlayVideo, cfg.videoSrc]);
+
+  // Frame-accurate lighting cue sampler updating Hero-owned envLightRef via callback
+  useEffect(() => {
+    if (layer !== 'midground' || reducedMotion || !cfg.enableSync || !onEnvSample || typeof window === 'undefined') {
+      onEnvSample?.({ t: 0, lightning: 0, crimson: 0.25, moonlight: 1.0 });
+      return undefined;
+    }
+
+    let rafId = 0;
+    let inView = true;
+    let tabVisible = !document.hidden;
+    let wasLightning = false;
+    const heroSection = document.getElementById('hero');
+
+    const obs =
+      typeof IntersectionObserver !== 'undefined' && heroSection
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    if (heroSection) obs?.observe(heroSection);
+
+    const onVis = () => {
+      tabVisible = !document.hidden;
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    const tick = () => {
+      rafId = requestAnimationFrame(tick);
+      if (!inView || !tabVisible) return;
+      const vid = document.getElementById('mc-hero-video');
+      const vTime = vid && !vid.paused ? vid.currentTime : (performance.now() * 0.001) % 48;
+      const sample = sampleMidnightLighting(vTime);
+      onEnvSample(sample);
+      if (sample.lightning > 0.52 && !wasLightning) {
+        wasLightning = true;
+        onThunderCue?.();
+      } else if (sample.lightning < 0.2) {
+        wasLightning = false;
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      obs?.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [layer, reducedMotion, cfg.enableSync, onEnvSample, onThunderCue]);
 
   if (layer === 'midground') {
     return (
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      <div className="mc-midground-root" aria-hidden="true">
+        {/* Multi-depth foreground suspended dust & subtle window-beam haze */}
         <div className="mc-parallax-layer mc-parallax-midground">
-          {/* Architectural vertical recessed crimson slit illumination (desktop) */}
-          <div className="mc-crimson-slits hidden lg:block">
-            <span className="mc-crimson-slit mc-crimson-slit--primary" />
-            <span className="mc-crimson-slit mc-crimson-slit--secondary" />
-          </div>
-
-          {/* Cool silver-blue specular wash framing the right-hand amulet */}
-          <div className="mc-light-silver" />
-
-          {/* Polished reflective black-stone floor plane, perspective seams & light reflections */}
-          <div className="mc-floor-stone">
-            <div className="mc-floor-horizon" />
-            <svg
-              className="mc-floor-grid hidden md:block"
-              viewBox="0 0 1440 240"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="mcFloorFade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#9DB0C4" stopOpacity="0.18" />
-                  <stop offset="45%" stopColor="#8898AA" stopOpacity="0.11" />
-                  <stop offset="100%" stopColor="#8898AA" stopOpacity="0.02" />
-                </linearGradient>
-                <linearGradient id="mcFloorHorizFade" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#8898AA" stopOpacity="0" />
-                  <stop offset="32%" stopColor="#8898AA" stopOpacity="0.04" />
-                  <stop offset="68%" stopColor="#CBD5E1" stopOpacity="0.15" />
-                  <stop offset="92%" stopColor="#9F1027" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#9F1027" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-
-              {/* Perspective radial stone tile seams */}
-              <line x1="680" y1="0" x2="430" y2="240" stroke="url(#mcFloorFade)" strokeWidth="0.9" />
-              <line x1="810" y1="0" x2="720" y2="240" stroke="url(#mcFloorFade)" strokeWidth="1" />
-              <line x1="940" y1="0" x2="1010" y2="240" stroke="url(#mcFloorFade)" strokeWidth="1.05" />
-              <line x1="1070" y1="0" x2="1300" y2="240" stroke="url(#mcFloorFade)" strokeWidth="1.05" />
-              <line x1="1200" y1="0" x2="1560" y2="240" stroke="url(#mcFloorFade)" strokeWidth="0.95" />
-
-              {/* Horizontal perspective tile courses */}
-              <line x1="360" y1="26" x2="1440" y2="26" stroke="url(#mcFloorHorizFade)" strokeWidth="0.85" />
-              <line x1="320" y1="68" x2="1440" y2="68" stroke="url(#mcFloorHorizFade)" strokeWidth="0.95" />
-              <line x1="280" y1="126" x2="1440" y2="126" stroke="url(#mcFloorHorizFade)" strokeWidth="1" />
-              <line x1="240" y1="196" x2="1440" y2="196" stroke="url(#mcFloorHorizFade)" strokeWidth="0.8" />
-            </svg>
-            <div className="mc-floor-veins hidden md:block" />
-            <div className="mc-floor-medallion-reflection" />
-            <span className="mc-floor-slit-reflection mc-floor-slit-reflection--primary hidden lg:block" />
-            <span className="mc-floor-slit-reflection mc-floor-slit-reflection--secondary hidden lg:block" />
-          </div>
+          <HeroAtmosphereDust
+            count={cfg.dustCount}
+            envLightRef={envLightRef}
+            active={!reducedMotion && cfg.dustCount > 0}
+          />
+          <div className="mc-window-haze" />
         </div>
+
+        {/* Soft optical peripheral falloff (never blurs text, nav, buttons or medallion) */}
+        <div className="mc-peripheral-optics" />
 
         {/* Left typography contrast shield & outer architectural perimeter falloff */}
         <div className="mc-readability-vignette" />
@@ -157,75 +224,37 @@ export default function CinematicHeroLighting({ layer = 'all' }) {
   return (
     <div className="mc-env-root" aria-hidden="true">
       <div className="mc-parallax-layer mc-parallax-distant">
-        {/* Deep obsidian marble ambient canvas */}
-        <div className="mc-base-wall" />
-
-        {/* Black-chrome architectural colonnade pilasters */}
-        <div className="mc-colonnade hidden md:block" />
-
-        {/* Restrained rear-right crimson architectural illumination */}
-        <div className="mc-light-crimson" />
-
-        {/* Whisper-faint luxury marble veining & vertical hairline mullions (desktop) */}
-        <svg
-          className="mc-marble-svg hidden lg:block"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="mcLineFade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#788898" stopOpacity="0" />
-              <stop offset="28%" stopColor="#D9DEE5" stopOpacity="0.16" />
-              <stop offset="68%" stopColor="#788898" stopOpacity="0.09" />
-              <stop offset="100%" stopColor="#788898" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="mcCrimsonFade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#9F1027" stopOpacity="0" />
-              <stop offset="42%" stopColor="#9F1027" stopOpacity="0.24" />
-              <stop offset="78%" stopColor="#490917" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#490917" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="mcVeinSilver" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#D9DEE5" stopOpacity="0" />
-              <stop offset="50%" stopColor="#788898" stopOpacity="0.09" />
-              <stop offset="100%" stopColor="#788898" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* Architectural vertical metal mullions tapering softly top and bottom */}
-          <line x1="692" y1="54" x2="692" y2="830" stroke="url(#mcLineFade)" strokeWidth="1.1" />
-          <line x1="872" y1="36" x2="872" y2="855" stroke="url(#mcLineFade)" strokeWidth="1.1" />
-          <line x1="1144" y1="38" x2="1144" y2="862" stroke="url(#mcCrimsonFade)" strokeWidth="1.4" />
-          <line x1="1312" y1="52" x2="1312" y2="846" stroke="url(#mcLineFade)" strokeWidth="1.15" />
-
-          {/* Restrained dark-marble diagonal veins concentrated on the right gallery wall */}
-          <path
-            d="M 790 880 C 895 720, 990 540, 1130 340 C 1220 210, 1320 120, 1430 40"
-            stroke="url(#mcVeinSilver)"
-            strokeWidth="1.35"
-          />
-          <path
-            d="M 940 900 C 1030 760, 1125 635, 1265 480 C 1340 395, 1395 310, 1445 230"
-            stroke="url(#mcVeinSilver)"
-            strokeWidth="0.95"
-          />
-          <path
-            d="M 690 790 C 810 660, 915 580, 1015 470"
-            stroke="url(#mcVeinSilver)"
-            strokeWidth="0.8"
-          />
-        </svg>
-
-        {layer === 'all' && (
-          <>
-            <div className="mc-light-silver" />
-            <div className="mc-floor-stone">
-              <div className="mc-floor-veins hidden md:block" />
-            </div>
-            <div className="mc-readability-vignette" />
-          </>
-        )}
+        <div className="mc-video-shell">
+          {shouldPlayVideo ? (
+            <video
+              id="mc-hero-video"
+              ref={videoRef}
+              key={cfg.videoSrc}
+              src={cfg.videoSrc}
+              poster={typeof window !== 'undefined' && window.innerWidth < 768 ? cfg.posterMobile : cfg.posterDesktop}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onError={() => setFailedSrc(cfg.videoSrc)}
+              className="mc-env-video"
+            />
+          ) : (
+            <picture>
+              <source media="(max-width: 767px)" srcSet={cfg.posterMobile} />
+              <img
+                src={cfg.posterDesktop}
+                alt=""
+                width={1920}
+                height={1080}
+                decoding="async"
+                className="mc-env-static"
+              />
+            </picture>
+          )}
+          <div className="mc-env-grade" />
+        </div>
       </div>
     </div>
   );

@@ -2331,7 +2331,9 @@
 }
 .artifact-awake .art-lens-stage { --live-highlight:#b34256; }
 .artifact-awake.artifact-investigation .art-object-stamp {color:#d5a4a5;}
-.artifact-awake.artifact-verification .art-verification-stage { filter:drop-shadow(0 0 10px rgba(165,38,58,.10)); }
+.artifact-awake.artifact-verification .molecular-instrument-stage {
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72));
+}
 .op-h-scene:not(.is-active) .artifact-stage::after,
 .op-chapter-paused .artifact-stage::after {animation-play-state:paused!important;}
 

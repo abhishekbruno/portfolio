@@ -1,215 +1,109 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ToolEmblemIcon } from './ArsenalIcons';
-import EvidenceThread from './EvidenceThread';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import AsciiEmblemCanvas from './AsciiEmblemCanvas';
+import { ASCII_LOGO_GRIDS } from './asciiLogoGrids';
 import { ARSENAL_TOOLS, ELITE_FIVE_IDS } from './arsenalTools';
 import { ARSENAL_RELATIONSHIPS } from './arsenalRelationships';
 
-const EXHIBIT_SPECS = {
-  python: {
-    frameType: 'forged-medallion',
-    lampZone: 'left',
-    label: 'PYTHON',
-    sub: 'PROGRAMMING & AUTOMATION',
-    gridClass: 'col-span-12 md:col-span-6 lg:col-span-4 ae-exhibit-cell--upper',
-    pinSockets: [
-      { id: 'python-r', pos: 'ae-pin-socket--right' },
-      { id: 'python-br', pos: 'ae-pin-socket--bottom-right' },
-    ],
-  },
-  github: {
-    frameType: 'archive-crest',
-    lampZone: 'center',
-    label: 'GITHUB',
-    sub: 'SOURCE CONTROL & REPOSITORIES',
-    gridClass: 'col-span-12 md:col-span-6 lg:col-span-4 ae-exhibit-cell--upper',
-    pinSockets: [
-      { id: 'github-l', pos: 'ae-pin-socket--left' },
-      { id: 'github-r', pos: 'ae-pin-socket--right' },
-      { id: 'github-bl', pos: 'ae-pin-socket--bottom-left' },
-      { id: 'github-br', pos: 'ae-pin-socket--bottom-right' },
-    ],
-  },
-  unreal: {
-    frameType: 'engine-seal',
-    lampZone: 'right',
-    label: 'UNREAL ENGINE',
-    sub: 'REAL-TIME 3D SYSTEMS',
-    gridClass: 'col-span-12 lg:col-span-4 ae-exhibit-cell--upper ae-exhibit-cell--unreal-tablet',
-    pinSockets: [{ id: 'unreal-l', pos: 'ae-pin-socket--left' }],
-  },
-  fastapi: {
-    frameType: 'backend-instrument',
-    lampZone: 'left',
-    label: 'FASTAPI',
-    sub: 'BACKEND APIs & SERVICES',
-    gridClass: 'col-span-12 md:col-span-6 lg:col-span-4 lg:col-start-3 ae-exhibit-cell--lower',
-    pinSockets: [
-      { id: 'fastapi-tl', pos: 'ae-pin-socket--top-left' },
-      { id: 'fastapi-tr', pos: 'ae-pin-socket--top-right' },
-      { id: 'fastapi-r', pos: 'ae-pin-socket--right' },
-    ],
-  },
-  docker: {
-    frameType: 'container-seal',
-    lampZone: 'right',
-    label: 'DOCKER',
-    sub: 'CONTAINERS & DEPLOYMENT',
-    gridClass: 'col-span-12 md:col-span-6 lg:col-span-4 lg:col-start-7 ae-exhibit-cell--lower',
-    pinSockets: [
-      { id: 'docker-tl', pos: 'ae-pin-socket--top-left' },
-      { id: 'docker-l', pos: 'ae-pin-socket--left' },
-    ],
-  },
-};
+const TOP_ROW_SPECS = [
+  { id: 'python', num: '01', title: 'PYTHON', sub: 'PROGRAMMING & AUTOMATION' },
+  { id: 'github', num: '02', title: 'GITHUB', sub: 'SOURCE CONTROL & REPOSITORIES' },
+  { id: 'unreal', num: '03', title: 'UNREAL ENGINE', sub: 'REAL-TIME 3D SYSTEMS' },
+];
 
-function PinHardwareSocket({ id, posClass, active }) {
-  return (
-    <span
-      className={`ae-pin-socket ${posClass} ${active ? 'is-lit' : ''}`}
-      data-pin-id={id}
-      aria-hidden="true"
-    >
-      <span className="ae-pin-washer" />
-      <span className="ae-pin-core" />
-    </span>
-  );
-}
+const BOTTOM_ROW_SPECS = [
+  { id: 'fastapi', num: '04', title: 'FASTAPI', sub: 'BACKEND APIs & SERVICES' },
+  { id: 'docker', num: '05', title: 'DOCKER', sub: 'CONTAINERS & DEPLOYMENT' },
+];
 
-function LivingInstrumentMount({
-  tool,
+const TITLE_TEXT = 'THE CONTINENTAL';
+const DECODE_GLYPHS = '01@#%&*X';
+
+function AsciiTerminalCard({
   spec,
-  selected = false,
-  connected = false,
+  tool,
+  grid,
+  selected,
+  connected,
+  dimmed,
+  reducedMotion,
+  paused,
+  assembleProgress,
   onSelect,
   onHover,
 }) {
+  const [hovered, setHovered] = useState(false);
+
   return (
-    <div className="ae-exhibit-wrapper">
-      {/* Perimeter Mechanical Brass Pin Anchors Seated Outside Frame & Emblem */}
-      {spec.pinSockets.map((pin) => (
-        <PinHardwareSocket
-          key={pin.id}
-          id={pin.id}
-          posClass={pin.pos}
-          active={selected || connected}
+    <button
+      type="button"
+      onClick={() => onSelect?.(tool, 'tool')}
+      onMouseEnter={() => {
+        setHovered(true);
+        onHover?.(spec.id);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+        onHover?.(null);
+      }}
+      onFocus={() => {
+        setHovered(true);
+        onHover?.(spec.id);
+      }}
+      onBlur={() => {
+        setHovered(false);
+        onHover?.(null);
+      }}
+      aria-pressed={selected}
+      aria-label={`Inspect ${spec.num} ${spec.title} — ${spec.sub}`}
+      className={[
+        'ascii-terminal-card',
+        selected ? 'is-selected' : '',
+        connected ? 'is-connected' : '',
+        dimmed ? 'is-dimmed' : '',
+        hovered ? 'is-hovered' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {/* Thin double-line terminal corners & borders */}
+      <span className="ascii-border-outer" aria-hidden="true" />
+      <span className="ascii-border-inner" aria-hidden="true" />
+      <span className="ascii-corner ascii-corner--tl" aria-hidden="true">╔</span>
+      <span className="ascii-corner ascii-corner--tr" aria-hidden="true">╗</span>
+      <span className="ascii-corner ascii-corner--bl" aria-hidden="true">╚</span>
+      <span className="ascii-corner ascii-corner--br" aria-hidden="true">╝</span>
+
+      <span className="ascii-card-index" aria-hidden="true">{spec.num}</span>
+
+      <span className="ascii-canvas-wrap">
+        <AsciiEmblemCanvas
+          grid={grid}
+          progress={reducedMotion ? 1 : assembleProgress}
+          hovered={hovered || selected || connected}
+          reducedMotion={reducedMotion}
+          paused={paused}
         />
-      ))}
+      </span>
 
-      <button
-        type="button"
-        onClick={() => onSelect?.(tool, 'tool')}
-        onMouseEnter={() => onHover?.(tool.id)}
-        onMouseLeave={() => onHover?.(null)}
-        onFocus={() => onHover?.(tool.id)}
-        onBlur={() => onHover?.(null)}
-        aria-pressed={selected}
-        aria-label={`Inspect ${spec.label} — ${spec.sub}`}
-        className={[
-          'ae-v3-mount',
-          `ae-v3-mount--${spec.frameType}`,
-          selected ? 'is-selected' : '',
-          connected ? 'is-connected' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        {/* Local Contact & Environmental Shadow Behind Frame */}
-        <span className="ae-v3-contact-shadow" aria-hidden="true" />
+      <span className="ascii-dashed-rule" aria-hidden="true" />
 
-        {/* Focused Directional Spotlight Bounce When Hovered/Selected */}
-        <span className="ae-v3-local-light" aria-hidden="true" />
-
-        {/* LAYER 1–3: Thick 2.5D Mechanical Housing (Stationary Anchored Frame) */}
-        <span className={`ae-frame-stage ae-frame-stage--${spec.frameType}`}>
-          {/* Wall Rear Support Bracket / Escutcheon */}
-          <span className="ae-rear-bracket" aria-hidden="true" />
-
-          {/* Extruded Metal Rim & Thickness Bevel Skirt */}
-          <span className="ae-steel-skirt" aria-hidden="true" />
-          <span className="ae-steel-face" aria-hidden="true" />
-
-          {/* Deep Recessed Pocket Behind Emblem */}
-          <span className="ae-dark-pocket" aria-hidden="true">
-            <span className="ae-pocket-lathe" />
-          </span>
-
-          {/* Tailored Hardware Details Per Tool */}
-          {spec.frameType === 'forged-medallion' && (
-            <>
-              <span className="ae-medallion-tick-collar" aria-hidden="true" />
-              <span className="ae-medallion-enamel-ring" aria-hidden="true" />
-              <span className="ae-lug ae-lug--nw" aria-hidden="true" />
-              <span className="ae-lug ae-lug--ne" aria-hidden="true" />
-              <span className="ae-lug ae-lug--sw" aria-hidden="true" />
-              <span className="ae-lug ae-lug--se" aria-hidden="true" />
-            </>
-          )}
-
-          {spec.frameType === 'archive-crest' && (
-            <>
-              <span className="ae-octagon-silver-fillet" aria-hidden="true" />
-              <span className="ae-corner-pin ae-corner-pin--tl" aria-hidden="true" />
-              <span className="ae-corner-pin ae-corner-pin--tr" aria-hidden="true" />
-              <span className="ae-corner-pin ae-corner-pin--bl" aria-hidden="true" />
-              <span className="ae-corner-pin ae-corner-pin--br" aria-hidden="true" />
-            </>
-          )}
-
-          {spec.frameType === 'engine-seal' && (
-            <>
-              <span className="ae-seal-saddle-arm ae-seal-saddle-arm--left" aria-hidden="true" />
-              <span className="ae-seal-saddle-arm ae-seal-saddle-arm--right" aria-hidden="true" />
-              <span className="ae-seal-silver-bevel" aria-hidden="true" />
-              <span className="ae-hex-nut ae-hex-nut--l" aria-hidden="true" />
-              <span className="ae-hex-nut ae-hex-nut--r" aria-hidden="true" />
-            </>
-          )}
-
-          {spec.frameType === 'backend-instrument' && (
-            <>
-              <span className="ae-vertical-tee ae-vertical-tee--top" aria-hidden="true" />
-              <span className="ae-vertical-tee ae-vertical-tee--bot" aria-hidden="true" />
-              <span className="ae-vertical-silver-trim" aria-hidden="true" />
-            </>
-          )}
-
-          {spec.frameType === 'container-seal' && (
-            <>
-              <span className="ae-brass-corner-cap ae-brass-corner-cap--tl" aria-hidden="true" />
-              <span className="ae-brass-corner-cap ae-brass-corner-cap--tr" aria-hidden="true" />
-              <span className="ae-brass-corner-cap ae-brass-corner-cap--bl" aria-hidden="true" />
-              <span className="ae-brass-corner-cap ae-brass-corner-cap--br" aria-hidden="true" />
-            </>
-          )}
-
-          {/* LAYER 4: Raised Dimensional Front Emblem (Rises Outward 5-10px on Hover!) */}
-          <span className="ae-raised-emblem-plinth">
-            <span className="ae-standoff-shadow" aria-hidden="true" />
-            <ToolEmblemIcon icon={tool.icon} className="ae-v3-emblem-svg" />
-          </span>
-
-          {/* Restrained Crimson Selection Marker */}
-          <span className="ae-v3-crimson-index" aria-hidden="true" />
-        </span>
-
-        {/* LAYER 5: Physically Mounted Engraved Antique-Brass Nameplate */}
-        <span className="ae-v3-brass-plate">
-          <span className="ae-engraved-rivet ae-engraved-rivet--l" aria-hidden="true" />
-          <span className="ae-engraved-rivet ae-engraved-rivet--r" aria-hidden="true" />
-          <span className="ae-v3-plate-title">{spec.label}</span>
-          <span className="ae-v3-plate-sub">{spec.sub}</span>
-        </span>
-      </button>
-    </div>
+      <span className="ascii-card-meta">
+        <span className="ascii-card-title">{spec.title}</span>
+        <span className="ascii-card-sub">{spec.sub}</span>
+      </span>
+    </button>
   );
 }
 
 /**
- * EliteFiveWall V3 — Living Continental Instrument Wall.
- * Five 2.5D physically mounted engineering instruments (Python, GitHub, Unreal Engine, FastAPI, Docker)
- * in a curated 12-column 3 + 2 composition under three irregular flickering brass picture lights,
- * linked by corridor-routed crimson threads and zero-rerender depth parallax.
+ * EliteFiveWall — THE CONTINENTAL: ENGINEERING ARMORY (TRUE ASCII TERMINAL REDESIGN)
+ * Restores the authoritative Reference A 3-above-2 ASCII terminal composition:
+ *   - Equal visual weight across all 5 emblems (NO oversized hero medallion or metallic housings!)
+ *   - Real typographic ASCII character grids modulated by UE 5.8 luminance source passes
+ *   - Abstract crimson-black UE 5.8 atmospheric background video + static WebP fallback
+ *   - Double-line terminal borders, animated dashed ASCII pathways, cursor spring physics,
+ *     reversible 6-stage scroll choreography, and full InspectionDrawer / accessibility support.
  */
 export default function EliteFiveWall({
   reducedMotion = false,
@@ -219,213 +113,201 @@ export default function EliteFiveWall({
   onSelectItem,
   onHoverId,
 }) {
-  const wallRef = useRef(null);
-  const rafParallaxRef = useRef(null);
+  const sectionRef = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [topProgress, setTopProgress] = useState(reducedMotion ? 1 : 0.92);
+  const [botProgress, setBotProgress] = useState(reducedMotion ? 1 : 0.92);
+  const [headerText, setHeaderText] = useState(TITLE_TEXT);
 
   const { scrollYProgress } = useScroll({
-    target: wallRef,
-    offset: ['start 92%', 'end 14%'],
+    target: sectionRef,
+    offset: ['start 92%', 'end 12%'],
   });
 
-  // Reversible enter & exit scroll choreography (keeps controls responsive)
-  const wallOpacity = useTransform(scrollYProgress, [0, 0.16, 0.88, 1], [0.42, 1, 1, 0.86]);
-  const titleY = useTransform(scrollYProgress, [0.04, 0.24], [14, 0]);
-  const titleSweepX = useTransform(scrollYProgress, [0.08, 0.42], ['-65%', '135%']);
-  const titleSweepOpacity = useTransform(scrollYProgress, [0.08, 0.24, 0.42], [0, 0.52, 0]);
-  const lampsOpacity = useTransform(scrollYProgress, [0.1, 0.3], [0.28, 1]);
-  const upperY = useTransform(scrollYProgress, [0.16, 0.42], [18, 0]);
-  const lowerY = useTransform(scrollYProgress, [0.22, 0.52], [22, 0]);
+  const frameOpacity = useTransform(scrollYProgress, [0, 0.1, 0.92, 1], [0.85, 1, 1, 0.88]);
+  const pathwayOpacity = useTransform(scrollYProgress, [0.16, 0.36], [0.45, 1]);
 
-  // Zero-rerender pointer depth parallax (max 3px distant background/reflection shift)
-  const handlePointerMove = useCallback(
-    (e) => {
-      if (reducedMotion || !wallRef.current) return;
-      const el = wallRef.current;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  // Reversible scroll-driven emblem assembly progress + header decode reveal
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (reducedMotion) return;
+    const tp = Math.max(0.45, Math.min(1, (v + 0.05) / 0.24));
+    const bp = Math.max(0.35, Math.min(1, (v - 0.04) / 0.24));
+    setTopProgress(tp);
+    setBotProgress(bp);
 
-      if (rafParallaxRef.current !== null) {
-        window.cancelAnimationFrame(rafParallaxRef.current);
-      }
-      rafParallaxRef.current = window.requestAnimationFrame(() => {
-        rafParallaxRef.current = null;
-        el.style.setProperty('--ae-px', `${(nx * 3).toFixed(2)}px`);
-        el.style.setProperty('--ae-py', `${(ny * 2.5).toFixed(2)}px`);
-      });
-    },
-    [reducedMotion]
-  );
+    const reveal = Math.max(0, Math.min(1, (v - 0.02) / 0.18));
+    const lockedCount = Math.round(reveal * TITLE_TEXT.length);
+    if (lockedCount >= TITLE_TEXT.length) {
+      setHeaderText(TITLE_TEXT);
+    } else {
+      const next = TITLE_TEXT.split('')
+        .map((ch, idx) => {
+          if (ch === ' ' || idx < lockedCount) return ch;
+          return DECODE_GLYPHS[(idx * 7 + Math.floor(v * 40)) % DECODE_GLYPHS.length];
+        })
+        .join('');
+      setHeaderText(next);
+    }
+  });
 
-  const handlePointerLeave = useCallback(() => {
-    if (!wallRef.current) return;
-    wallRef.current.style.setProperty('--ae-px', '0px');
-    wallRef.current.style.setProperty('--ae-py', '0px');
-  }, []);
-
+  // Suspend canvas loops when offscreen
   useEffect(() => {
-    return () => {
-      if (rafParallaxRef.current !== null) {
-        window.cancelAnimationFrame(rafParallaxRef.current);
-      }
-    };
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => setPaused(!entry?.isIntersecting),
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
   }, []);
 
-  const byId = Object.fromEntries(
-    ELITE_FIVE_IDS.map((id) => [id, ARSENAL_TOOLS.find((t) => t.id === id)])
+  const toolById = useMemo(
+    () => Object.fromEntries(ELITE_FIVE_IDS.map((id) => [id, ARSENAL_TOOLS.find((t) => t.id === id)])),
+    []
   );
-  const eliteEdges = ARSENAL_RELATIONSHIPS.filter((r) => r.bay === 'elite');
 
-  const focusedZone =
-    (activeThreadId && EXHIBIT_SPECS[activeThreadId]?.lampZone) || null;
+  const activeEdges = useMemo(() => {
+    if (!activeThreadId) return new Set();
+    return new Set(
+      ARSENAL_RELATIONSHIPS.filter(
+        (rel) => rel.bay === 'elite' && (rel.sourceId === activeThreadId || rel.targetId === activeThreadId)
+      ).map((r) => r.id)
+    );
+  }, [activeThreadId]);
+
+  const isEdgeLit = useCallback((edgeId) => activeEdges.has(edgeId), [activeEdges]);
+
+  const renderCard = (spec, prog) => {
+    const isSelected = selectedId === spec.id;
+    const isConnected = connectedIds.has(spec.id);
+    const hasFocus = Boolean(activeThreadId);
+    const isDimmed = hasFocus && activeThreadId !== spec.id && !isConnected;
+    return (
+      <AsciiTerminalCard
+        key={spec.id}
+        spec={spec}
+        tool={toolById[spec.id]}
+        grid={ASCII_LOGO_GRIDS[spec.id]}
+        selected={isSelected}
+        connected={isConnected}
+        dimmed={isDimmed}
+        reducedMotion={reducedMotion}
+        paused={paused}
+        assembleProgress={prog}
+        onSelect={onSelectItem}
+        onHover={onHoverId}
+      />
+    );
+  };
 
   return (
-    <motion.section
-      ref={wallRef}
+    <section
+      ref={sectionRef}
       id="arsenal-bay-elite"
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
-      style={reducedMotion ? undefined : { opacity: wallOpacity }}
-      className="ae-bay ae-featured-wall"
+      className="ae-bay ascii-armory-section"
       aria-labelledby="ae-continental-wall-heading"
     >
-      {/* Background Depth Layer: Aged Walnut Panelling + Architectural Steel Mullions */}
-      <div className="ae-wall-planks ae-parallax-bg" aria-hidden="true">
-        <span className="ae-wall-seam ae-wall-seam--1" />
-        <span className="ae-wall-seam ae-wall-seam--2" />
-        <span className="ae-wall-seam ae-wall-seam--3" />
-        <span className="ae-wall-seam ae-wall-seam--4" />
-        <span className="ae-wall-lower-bounce" />
-        <span className="ae-wall-crimson-edge-recess" />
+      {/* Abstract Crimson-Black Unreal Engine 5.8 Atmospheric Background */}
+      <div className="ascii-bg-layer" aria-hidden="true">
+        {!reducedMotion ? (
+          <video
+            src="/ascii-armory/ascii_atmosphere_bg.webm"
+            poster="/ascii-armory/ascii_atmosphere_static.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="ascii-bg-video"
+          />
+        ) : (
+          <img
+            src="/ascii-armory/ascii_atmosphere_static.webp"
+            alt=""
+            width={1280}
+            height={720}
+            decoding="async"
+            className="ascii-bg-video"
+          />
+        )}
+        <div className="ascii-bg-overlay" />
+        <div className="ascii-bg-scanlines" />
+        <div className="ascii-bg-fragments">
+          <span className="ascii-frag ascii-frag--1">01://SYS_INIT</span>
+          <span className="ascii-frag ascii-frag--2">::0xA62B::</span>
+          <span className="ascii-frag ascii-frag--3">[NODE_SYNC]</span>
+          <span className="ascii-frag ascii-frag--4">--//ARMORY</span>
+        </div>
       </div>
 
-      {/* Raised Physically Mounted Antique-Brass Heading with One-Pass Scroll Sheen */}
-      <motion.header
-        style={reducedMotion ? undefined : { y: titleY }}
-        className="ae-raised-header"
-      >
-        <div className="ae-raised-lettering-wrap">
-          <h3 id="ae-continental-wall-heading" className="ae-raised-continental">
-            THE CONTINENTAL
-          </h3>
-          {!reducedMotion && (
-            <motion.span
-              style={{ x: titleSweepX, opacity: titleSweepOpacity }}
-              className="ae-title-scroll-sheen"
-              aria-hidden="true"
-            />
-          )}
-        </div>
-        <span className="ae-raised-sub">ENGINEERING ARMORY</span>
-        <div className="ae-raised-divider" aria-hidden="true">
-          <span className="ae-raised-pin" />
-          <span className="ae-raised-line" />
-          <span className="ae-raised-diamond" />
-          <span className="ae-raised-line" />
-          <span className="ae-raised-pin" />
-        </div>
-      </motion.header>
-
-      {/* Three Sculpted Brass Continental Gallery Picture Lights with Independent Tungsten Flicker */}
       <motion.div
-        style={reducedMotion ? undefined : { opacity: lampsOpacity }}
-        className="ae-gallery-lights-bar"
-        aria-hidden="true"
+        style={reducedMotion ? undefined : { opacity: frameOpacity }}
+        className="ascii-inner"
       >
-        {/* Left Fixture: Targets Python + Upper Left / FastAPI shoulder */}
-        <div className={`ae-g-lamp ae-g-lamp--left ${focusedZone === 'left' ? 'is-boosted' : ''}`}>
-          <div className="ae-g-lamp-escutcheon">
-            <span className="ae-lamp-arm ae-lamp-arm--l" />
-            <span className="ae-lamp-arm ae-lamp-arm--r" />
+        {/* Reference A Double-Line ASCII Title Frame */}
+        <header className="ascii-title-box">
+          <span className="ascii-border-outer" aria-hidden="true" />
+          <span className="ascii-border-inner" aria-hidden="true" />
+          <span className="ascii-corner ascii-corner--tl" aria-hidden="true">╔</span>
+          <span className="ascii-corner ascii-corner--tr" aria-hidden="true">╗</span>
+          <span className="ascii-corner ascii-corner--bl" aria-hidden="true">╚</span>
+          <span className="ascii-corner ascii-corner--br" aria-hidden="true">╝</span>
+          <h3 id="ae-continental-wall-heading" className="ascii-title">
+            {reducedMotion ? TITLE_TEXT : headerText}
+          </h3>
+          <span className="ascii-title-divider" aria-hidden="true" />
+          <p className="ascii-subtitle">ENGINEERING ARMORY</p>
+        </header>
+
+        {/* Reference A 3-Above-2 Terminal Grid + Animated Dashed ASCII Connection Pathways */}
+        <div className="ascii-matrix">
+          <div className="ascii-row ascii-row--top">
+            {TOP_ROW_SPECS.map((spec) => renderCard(spec, topProgress))}
           </div>
-          <div className="ae-g-lamp-housing">
-            <span className="ae-g-lamp-reflector" />
-            <span className="ae-g-lamp-bulb" />
+
+          {/* Animated ASCII Dashed Network Conduit Connector Band */}
+          <motion.div
+            style={reducedMotion ? undefined : { opacity: pathwayOpacity }}
+            className="ascii-pathways"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 960 72" preserveAspectRatio="none" className="ascii-pathways-svg">
+              {/* Top-left (01) -> Bottom-left (04) & Top-middle (02) */}
+              <path
+                d="M 160 0 L 160 36 L 320 36 L 320 72"
+                className={`ascii-path-line ${isEdgeLit('rel-python-fastapi') ? 'is-lit' : ''}`}
+              />
+              {/* Top-center (02) -> hub */}
+              <path
+                d="M 480 0 L 480 72"
+                className={`ascii-path-line ${isEdgeLit('rel-python-github') || isEdgeLit('rel-github-unreal') ? 'is-lit' : ''}`}
+              />
+              {/* Top-right (03) -> Bottom-right (05) */}
+              <path
+                d="M 800 0 L 800 36 L 640 36 L 640 72"
+                className={`ascii-path-line ${isEdgeLit('rel-github-docker') ? 'is-lit' : ''}`}
+              />
+              {/* Horizontal link across center */}
+              <path
+                d="M 320 36 L 640 36"
+                className={`ascii-path-line ${isEdgeLit('rel-fastapi-docker') || isEdgeLit('rel-fastapi-github') ? 'is-lit' : ''}`}
+              />
+            </svg>
+            <span className={`ascii-node-tag ascii-node-tag--l ${isEdgeLit('rel-python-fastapi') ? 'is-lit' : ''}`}>---+---</span>
+            <span className={`ascii-node-tag ascii-node-tag--c ${activeEdges.size > 0 ? 'is-lit' : ''}`}>---[X]---</span>
+            <span className={`ascii-node-tag ascii-node-tag--r ${isEdgeLit('rel-github-docker') ? 'is-lit' : ''}`}>···&gt;···</span>
+          </motion.div>
+
+          <div className="ascii-row ascii-row--bottom">
+            {BOTTOM_ROW_SPECS.map((spec) => renderCard(spec, botProgress))}
           </div>
-          <span className="ae-g-lamp-cone ae-g-lamp-cone--left" />
         </div>
 
-        {/* Center Fixture: Targets GitHub + Central Corridor */}
-        <div className={`ae-g-lamp ae-g-lamp--center ${focusedZone === 'center' ? 'is-boosted' : ''}`}>
-          <div className="ae-g-lamp-escutcheon">
-            <span className="ae-lamp-arm ae-lamp-arm--l" />
-            <span className="ae-lamp-arm ae-lamp-arm--r" />
-          </div>
-          <div className="ae-g-lamp-housing">
-            <span className="ae-g-lamp-reflector" />
-            <span className="ae-g-lamp-bulb" />
-          </div>
-          <span className="ae-g-lamp-cone ae-g-lamp-cone--center" />
-        </div>
-
-        {/* Right Fixture: Targets Unreal Engine + Lower Right / Docker shoulder */}
-        <div className={`ae-g-lamp ae-g-lamp--right ${focusedZone === 'right' ? 'is-boosted' : ''}`}>
-          <div className="ae-g-lamp-escutcheon">
-            <span className="ae-lamp-arm ae-lamp-arm--l" />
-            <span className="ae-lamp-arm ae-lamp-arm--r" />
-          </div>
-          <div className="ae-g-lamp-housing">
-            <span className="ae-g-lamp-reflector" />
-            <span className="ae-g-lamp-bulb" />
-          </div>
-          <span className="ae-g-lamp-cone ae-g-lamp-cone--right" />
-        </div>
+        <footer className="ascii-registry-footer" aria-hidden="true">
+          ═══ [ CLASSIFIED SYSTEM REGISTRY // 05 ACTIVE ] ═══
+        </footer>
       </motion.div>
-
-      {/* Corridor-Routed SVG Investigation Threads Attached to Physical Anchor Pins */}
-      <EvidenceThread
-        containerRef={wallRef}
-        edges={eliteEdges}
-        activeId={activeThreadId}
-      />
-
-      {/* Shared 12-Column Curated Exhibit Grid: 1-4 | 5-8 | 9-12 and 3-6 | 7-10 */}
-      <div className="ae-grid-12 ae-v3-stage-grid">
-        {['python', 'github', 'unreal'].map((id) => {
-          const tool = byId[id];
-          const spec = EXHIBIT_SPECS[id];
-          if (!tool || !spec) return null;
-          return (
-            <motion.div
-              key={id}
-              style={reducedMotion ? undefined : { y: upperY }}
-              className={`${spec.gridClass} ae-exhibit-cell`}
-            >
-              <LivingInstrumentMount
-                tool={tool}
-                spec={spec}
-                selected={selectedId === id}
-                connected={connectedIds.has(id)}
-                onSelect={onSelectItem}
-                onHover={onHoverId}
-              />
-            </motion.div>
-          );
-        })}
-
-        {['fastapi', 'docker'].map((id) => {
-          const tool = byId[id];
-          const spec = EXHIBIT_SPECS[id];
-          if (!tool || !spec) return null;
-          return (
-            <motion.div
-              key={id}
-              style={reducedMotion ? undefined : { y: lowerY }}
-              className={`${spec.gridClass} ae-exhibit-cell`}
-            >
-              <LivingInstrumentMount
-                tool={tool}
-                spec={spec}
-                selected={selectedId === id}
-                connected={connectedIds.has(id)}
-                onSelect={onSelectItem}
-                onHover={onHoverId}
-              />
-            </motion.div>
-          );
-        })}
-      </div>
-    </motion.section>
+    </section>
   );
 }

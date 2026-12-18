@@ -55,15 +55,29 @@ export function setupEmblemLighting(scene) {
     isHovered = hovering;
   };
 
-  const update = (time) => {
+  const update = (time, envSignal = null) => {
     const targetHover = isHovered ? 1.0 : 0.0;
     hoverLerp += (targetHover - hoverLerp) * 0.08;
 
     const pulse = Math.sin(time * 1.1) * 0.08;
+    const lightning = Math.max(0, Math.min(1, envSignal?.lightning || 0));
+    const crimson = Math.max(0, Math.min(1, envSignal?.crimson ?? 0.35));
+    const moonlight = Math.max(0.6, Math.min(1.2, envSignal?.moonlight ?? 1.0));
 
-    edgeRimLight.intensity = 5.4 + pulse + hoverLerp * 1.4;
-    keyLight.intensity = 3.45 + hoverLerp * 0.45;
-    crimsonEnvRim.intensity = 2.1 + hoverLerp * 0.35;
+    // Subtle real-time sync with Unreal Engine Midnight Aftermath lighting cues
+    edgeRimLight.intensity = 5.4 * moonlight + pulse + hoverLerp * 1.4 + lightning * 2.4;
+    frontSheenLight.intensity = 1.35 * (0.94 + moonlight * 0.06) + lightning * 0.55;
+    keyLight.intensity = 3.45 + hoverLerp * 0.45 + lightning * 0.4;
+    crimsonEnvRim.intensity = 1.85 + crimson * 1.15 + hoverLerp * 0.35;
+
+    if (typeof window !== 'undefined') {
+      window.__heroEnvSync = {
+        lightning: Number(lightning.toFixed(3)),
+        crimson: Number(crimson.toFixed(3)),
+        edgeRimIntensity: Number(edgeRimLight.intensity.toFixed(3)),
+        crimsonRimIntensity: Number(crimsonEnvRim.intensity.toFixed(3)),
+      };
+    }
   };
 
   const dispose = () => {

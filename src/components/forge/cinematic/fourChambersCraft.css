@@ -603,7 +603,7 @@
 }
 
 .cc-artifact-ch4 {
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.84)) brightness(1.14) contrast(1.06);
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.78));
 }
 
 @media (min-width: 1024px) {
@@ -655,7 +655,8 @@
     max-height: 335px;
   }
 
-  .op-h-scene[data-stage-index="3"] .artifact-verification .artifact-svg {
+  .op-h-scene[data-stage-index="3"] .molecular-instrument-stage {
+    min-height: 240px;
     max-height: 310px;
   }
 }

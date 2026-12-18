@@ -51,7 +51,8 @@ export default function InteractiveEmblem3D({
   onReady,
   onPhaseChange,
   onComplete,
-  isSkipped = false
+  isSkipped = false,
+  envLightRef = null
 }) {
   const mountRef = useRef(null);
   const controlsRef = useRef(null);
@@ -324,9 +325,9 @@ export default function InteractiveEmblem3D({
           masterGroup.position.set(heroTarget.x, heroTarget.y, heroTarget.z);
           masterGroup.scale.setScalar(heroTarget.scale);
 
-          // Delta-time safe pure X/Y rotation & inertia
+          // Delta-time safe pure X/Y rotation & inertia + UE environment lighting sync
           controls.update(delta);
-          lighting.update(timelineTime);
+          lighting.update(timelineTime, envLightRef?.current);
         }
 
         renderer.render(scene, camera);
@@ -420,7 +421,7 @@ export default function InteractiveEmblem3D({
       onPhaseChange?.(RevealPhase.HERO_INTERACTIVE);
       onComplete?.();
     }
-  }, [reducedMotion, webglFailed, onReady, onPhaseChange, onComplete]);
+  }, [reducedMotion, webglFailed, onReady, onPhaseChange, onComplete, envLightRef]);
 
   if (reducedMotion || !HAS_WEBGL || webglFailed) {
     return <EmblemFallback />;

@@ -1,0 +1,128 @@
+.molecular-instrument-shell {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 660px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.molecular-instrument-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 290px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.molecular-instrument-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.inst-3d-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.inst-fallback-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.inst-hover-pill {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.24rem 0.65rem;
+  font-family: var(--font-forge-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8e3da;
+  background: rgba(10, 10, 13, 0.84);
+  border: 1px solid rgba(181, 155, 125, 0.34);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.inst-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.55rem;
+  padding: 0.45rem 0.65rem;
+  background: rgba(11, 11, 14, 0.72);
+  border-top: 1px solid rgba(181, 155, 125, 0.24);
+  border-bottom: 1px solid rgba(181, 155, 125, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.inst-controls-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.inst-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.5rem;
+  font-family: var(--font-forge-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #b8b8b8;
+  background: rgba(20, 20, 25, 0.72);
+  border: 1px solid rgba(181, 155, 125, 0.22);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.inst-ctrl-btn:hover {
+  color: #e8e3da;
+  border-color: rgba(181, 155, 125, 0.55);
+}
+
+.inst-ctrl-btn.is-active {
+  color: #e8e3da;
+  background: rgba(105, 30, 38, 0.28);
+  border-color: #c1121f;
+}
+
+.inst-provenance-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+  font-family: var(--font-forge-mono, monospace);
+  font-size: 0.60rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(181, 155, 125, 0.68);
+}
+
+@media (max-width: 1023px) {
+  .molecular-instrument-stage {
+    min-height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inst-ctrl-btn {
+    transition: none !important;
+  }
+}
