@@ -6,33 +6,41 @@ import ChapterNumeralPresentation from './ChapterNumeralPresentation';
 function ScrubbedLetter({
   char,
   isAccent,
-  charIndex,
-  totalChars,
+  lineIdx,
+  charInLine,
+  lineLength,
   entryProgress,
-  letterWindowStart,
-  letterWindowEnd,
+  entryStart,
+  entryEnd,
   exitProgress,
   exitStart,
   exitEnd,
   hasExit,
 }) {
-  const ratio = totalChars <= 1 ? 0 : charIndex / (totalChars - 1);
-  const windowLen = Math.max(0.02, letterWindowEnd - letterWindowStart);
-  const cStart = letterWindowStart + ratio * windowLen * 0.56;
-  const cEnd = Math.min(letterWindowEnd, cStart + windowLen * 0.44);
+  const span = Math.max(0.01, entryEnd - entryStart);
+  // Sequential horizontal line-by-line entry: Line 0 [0.14..0.44], Line 1 [0.30..0.62]
+  const lineBase = lineIdx === 0 ? 0.14 : 0.30;
+  const lineDuration = 0.30;
+  const lineRatio = lineLength <= 1 ? 0 : charInLine / (lineLength - 1);
+  const cStart = entryStart + span * (lineBase + lineRatio * lineDuration * 0.58);
+  const cEnd = entryStart + span * Math.min(0.68, lineBase + lineDuration * (0.45 + 0.55 * lineRatio));
 
   const inOpacity = useTransform(entryProgress, ...clampScrollRange([cStart, cEnd], [0.04, 1]));
-  const inX = useTransform(entryProgress, ...clampScrollRange([cStart, cEnd], [22, 0]));
+  const inX = useTransform(entryProgress, ...clampScrollRange([cStart, cEnd], [42, 0]));
 
-  const exStart = hasExit ? exitStart + (1 - ratio) * (exitEnd - exitStart) * 0.25 : 0.998;
-  const exEnd = hasExit ? exitEnd : 0.999;
+  const outSpan = Math.max(0.01, exitEnd - exitStart);
+  const exStart = hasExit
+    ? exitStart + outSpan * (0.14 + (1 - lineRatio) * 0.22 + lineIdx * 0.08)
+    : 0.998;
+  const exEnd = hasExit ? Math.min(exitEnd, exStart + outSpan * 0.58) : 0.999;
+
   const outOpacity = useTransform(
     exitProgress,
     ...clampScrollRange(hasExit ? [exStart, exEnd] : [0.998, 0.999], hasExit ? [1, 0.04] : [1, 1])
   );
   const outX = useTransform(
     exitProgress,
-    ...clampScrollRange(hasExit ? [exStart, exEnd] : [0.998, 0.999], hasExit ? [0, -32] : [0, 0])
+    ...clampScrollRange(hasExit ? [exStart, exEnd] : [0.998, 0.999], hasExit ? [0, -44] : [0, 0])
   );
 
   const opacity = useTransform([inOpacity, outOpacity], ([i, o]) => i * o);
@@ -52,15 +60,14 @@ function ScrubbedLetter({
 /**
  * Unified Continental chapter header lockup:
  *   CHAMBER 0X / DISCIPLINE
- *   [0X Sculpted Titanium]  MAIN CINEMATIC DISPLAY TITLE
+ *   [0X Forged Titanium]  WARM IVORY DISPLAY HEADING
  *
- * Uses reversible horizontal clip-masked letter reveal (20% - 60% span)
- * without vertical drops or arbitrary word isolation.
+ * Reversible clip-masked horizontal letter reveal + sequential exit.
  */
 export default function CinematicChapterTitle({
   num = '01',
   chamberTag = 'CHAMBER 01',
-  subtitleTag = 'FAILURE ISOLATION',
+  subtitleTag = 'INVESTIGATION',
   lines = ['IDENTIFY THE', 'PROBLEM'],
   accentWord = '',
   entryProgress,
@@ -76,40 +83,46 @@ export default function CinematicChapterTitle({
   className = '',
 }) {
   const span = Math.max(0.01, entryEnd - entryStart);
-  const metaStart = entryStart + span * 0.06;
-  const metaEnd = entryStart + span * 0.34;
-  const letterStart = entryStart + span * 0.18;
-  const letterEnd = entryStart + span * 0.60;
+  const metaStart = entryStart + span * 0.04;
+  const metaEnd = entryStart + span * 0.30;
 
   const metaInOpacity = useTransform(entryProgress, ...clampScrollRange([metaStart, metaEnd], [0, 1]));
-  const metaInX = useTransform(entryProgress, ...clampScrollRange([metaStart, metaEnd], [24, 0]));
+  const metaInX = useTransform(entryProgress, ...clampScrollRange([metaStart, metaEnd], [38, 0]));
+  const outSpan = Math.max(0.01, exitEnd - exitStart);
   const metaOutOpacity = useTransform(
     exitProgress,
-    ...clampScrollRange(hasExit ? [exitStart, exitEnd] : [0.998, 0.999], hasExit ? [1, 0] : [1, 1])
+    ...clampScrollRange(
+      hasExit ? [exitStart + outSpan * 0.14, exitEnd] : [0.998, 0.999],
+      hasExit ? [1, 0] : [1, 1]
+    )
   );
   const metaOutX = useTransform(
     exitProgress,
-    ...clampScrollRange(hasExit ? [exitStart, exitEnd] : [0.998, 0.999], hasExit ? [0, -34] : [0, 0])
+    ...clampScrollRange(
+      hasExit ? [exitStart + outSpan * 0.14, exitEnd] : [0.998, 0.999],
+      hasExit ? [0, -36] : [0, 0]
+    )
   );
   const metaOpacity = useTransform([metaInOpacity, metaOutOpacity], ([i, o]) => i * o);
   const metaX = useTransform([metaInX, metaOutX], ([i, o]) => i + o);
 
-  const flatTokens = useMemo(() => {
+  const lineData = useMemo(() => {
     const cleanAccent = accentWord.trim().toUpperCase();
-    let idx = 0;
-    const rows = lines.map((line) => {
+    return lines.map((line, lIdx) => {
       const words = line.split(' ');
-      return words.map((word, wIdx) => {
+      let charInLine = 0;
+      const totalInLine = line.replace(/\s+/g, '').length;
+      const tokens = words.map((word, wIdx) => {
         const isCrimson = Boolean(cleanAccent && word.toUpperCase() === cleanAccent);
         const chars = word.split('').map((ch) => {
-          const item = { ch, isCrimson, index: idx };
-          idx += 1;
+          const item = { ch, isCrimson, charInLine };
+          charInLine += 1;
           return item;
         });
-        return { word, wIdx, chars, isCrimson };
+        return { word, wIdx, chars };
       });
+      return { lIdx, tokens, totalInLine: Math.max(1, totalInLine) };
     });
-    return { rows, totalChars: Math.max(1, idx) };
   }, [lines, accentWord]);
 
   const fullHeadingText = lines.join(' ');
@@ -119,12 +132,14 @@ export default function CinematicChapterTitle({
     <header className={`cc-header ${className}`}>
       {isStatic ? (
         <div className="cc-meta-row">
+          <span className="cc-meta-pip" aria-hidden="true" />
           <span className="cc-meta-chamber">{chamberTag}</span>
           <span className="cc-meta-sep" aria-hidden="true">/</span>
           <span className="cc-meta-sub">{subtitleTag}</span>
         </div>
       ) : (
         <motion.div className="cc-meta-row" style={{ opacity: metaOpacity, x: metaX }}>
+          <span className="cc-meta-pip" aria-hidden="true" />
           <span className="cc-meta-chamber">{chamberTag}</span>
           <span className="cc-meta-sep" aria-hidden="true">/</span>
           <span className="cc-meta-sub">{subtitleTag}</span>
@@ -148,16 +163,16 @@ export default function CinematicChapterTitle({
 
         <h3 className="cc-heading-display" aria-label={fullHeadingText}>
           <span className="sr-only">{fullHeadingText}</span>
-          {flatTokens.rows.map((row, lineIdx) => (
-            <span key={lineIdx} className="cc-line-mask">
+          {lineData.map((lineObj) => (
+            <span key={lineObj.lIdx} className="cc-line-mask">
               <span className="cc-line-inner">
-                {row.map((wordObj, wIdx) => (
+                {lineObj.tokens.map((wordObj, wIdx) => (
                   <React.Fragment key={wIdx}>
                     <span className="cc-word-nowrap">
                       {isStatic
                         ? wordObj.chars.map((c) => (
                             <span
-                              key={c.index}
+                              key={`${lineObj.lIdx}-${c.charInLine}`}
                               aria-hidden="true"
                               className={c.isCrimson ? 'cc-char cc-char--crimson' : 'cc-char'}
                             >
@@ -166,14 +181,15 @@ export default function CinematicChapterTitle({
                           ))
                         : wordObj.chars.map((c) => (
                             <ScrubbedLetter
-                              key={c.index}
+                              key={`${lineObj.lIdx}-${c.charInLine}`}
                               char={c.ch}
                               isAccent={c.isCrimson}
-                              charIndex={c.index}
-                              totalChars={flatTokens.totalChars}
+                              lineIdx={lineObj.lIdx}
+                              charInLine={c.charInLine}
+                              lineLength={lineObj.totalInLine}
                               entryProgress={entryProgress}
-                              letterWindowStart={letterStart}
-                              letterWindowEnd={letterEnd}
+                              entryStart={entryStart}
+                              entryEnd={entryEnd}
                               exitProgress={exitProgress}
                               exitStart={exitStart}
                               exitEnd={exitEnd}
@@ -181,7 +197,9 @@ export default function CinematicChapterTitle({
                             />
                           ))}
                     </span>
-                    {wIdx < row.length - 1 && <span aria-hidden="true" className="cc-word-space">&nbsp;</span>}
+                    {wIdx < lineObj.tokens.length - 1 && (
+                      <span aria-hidden="true" className="cc-word-space">&nbsp;</span>
+                    )}
                   </React.Fragment>
                 ))}
               </span>

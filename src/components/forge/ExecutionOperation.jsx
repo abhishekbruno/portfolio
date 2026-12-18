@@ -14,6 +14,8 @@ import { MODULAR_ENGINE_MODULES } from './modularEngine/modularEngineStages';
 import VerificationInstrumentAsset from './VerificationInstrumentAsset';
 import ArsenalSection from '../arsenal/ArsenalSection';
 import ChamberEnvironment from './ChamberEnvironment';
+import AtmosphereLayer from './atmosphere/AtmosphereLayer';
+import './atmosphere/atmosphere.css';
 import { buildChamberSchedule, clampScrollRange } from './scrollRange';
 import { VERIFICATION_CHECKPOINTS } from './verificationCheckpoints';
 
@@ -104,19 +106,23 @@ function ChamberAssetFrame({
   });
 
   if (!animate) {
-    return <div className="w-full">{children}</div>;
+    return (
+      <div className="w-full">
+        <div className="atmo-asset-parallax w-full">{children}</div>
+      </div>
+    );
   }
 
   return (
     <div className="op-asset-perspective w-full">
       <motion.div style={{ x, scale, rotateY, opacity }} className="w-full">
-        {children}
+        <div className="atmo-asset-parallax w-full">{children}</div>
       </motion.div>
     </div>
   );
 }
 
-/** Scroll-scrubbed chamber container coordinating Stage A/B/C/D presence. */
+/** Scroll-scrubbed chamber container keeping rooms continuously illuminated without black fade gaps. */
 function ChamberSceneContent({ children, index, total, timing, progress, pinned, reducedMotion }) {
   const inStart = timing?.inBand ? timing.inBand[0] : 0;
   const settleAt = timing?.settleAt ?? 0;
@@ -124,33 +130,26 @@ function ChamberSceneContent({ children, index, total, timing, progress, pinned,
   const outEnd = timing?.outBand ? timing.outBand[1] : 1;
 
   let rawInput;
-  let rawOp;
   let rawScale;
 
   if (index === 0) {
     rawInput = [outStart, outEnd];
-    rawOp = [1, 0.2];
-    rawScale = [1, 0.985];
+    rawScale = [1, 0.992];
   } else if (index === total - 1) {
     rawInput = [inStart, settleAt];
-    rawOp = [0.2, 1];
-    rawScale = [0.985, 1];
+    rawScale = [0.992, 1];
   } else {
     rawInput = [inStart, settleAt, outStart, outEnd];
-    rawOp = [0.2, 1, 1, 0.2];
-    rawScale = [0.985, 1, 1, 0.985];
+    rawScale = [0.992, 1, 1, 0.992];
   }
 
-  const [opIn, opOut] = clampScrollRange(rawInput, rawOp);
   const [scaleIn, scaleOut] = clampScrollRange(rawInput, rawScale);
-
-  const opacity = useTransform(progress, opIn, opOut);
   const scale = useTransform(progress, scaleIn, scaleOut);
 
   return (
     <motion.div
       className="cc-stage-shell"
-      style={pinned && !reducedMotion ? { opacity, scale } : undefined}
+      style={pinned && !reducedMotion ? { scale } : undefined}
     >
       {children}
     </motion.div>
@@ -279,6 +278,7 @@ export default function ExecutionOperation({ stages = [] }) {
   const containerRef = useRef(null);
   const introBandRef = useRef(null);
   const runwayRef = useRef(null);
+  const stickyRootRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const sceneRefs = useRef([]);
@@ -297,7 +297,7 @@ export default function ExecutionOperation({ stages = [] }) {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-  const [metrics, setMetrics] = useState({ maxTranslateX: 0, runwayHeight: null });
+  const [metrics, setMetrics] = useState({ viewportWidth: 0, maxTranslateX: 0, runwayHeight: null });
   const [expandedBriefs, setExpandedBriefs] = useState(() => ({
     0: false,
     1: false,
@@ -358,22 +358,25 @@ export default function ExecutionOperation({ stages = [] }) {
 
     if (!isDesktop || shouldReduceMotion) {
       setMetrics((prev) =>
-        prev.maxTranslateX === 0 && prev.runwayHeight === null
+        prev.viewportWidth === 0 && prev.maxTranslateX === 0 && prev.runwayHeight === null
           ? prev
-          : { maxTranslateX: 0, runwayHeight: null }
+          : { viewportWidth: 0, maxTranslateX: 0, runwayHeight: null }
       );
       return;
     }
 
-    const maxTranslateX = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    const viewportWidth = Math.max(1, Math.round(viewport.clientWidth));
+    const maxTranslateX = Math.max(0, viewportWidth * Math.max(0, stages.length - 1));
     const vh = window.innerHeight || 800;
     const runwayHeight = maxTranslateX > 0 ? Math.round(vh + maxTranslateX) : null;
     setMetrics((prev) =>
-      prev.maxTranslateX === maxTranslateX && prev.runwayHeight === runwayHeight
+      prev.viewportWidth === viewportWidth &&
+      prev.maxTranslateX === maxTranslateX &&
+      prev.runwayHeight === runwayHeight
         ? prev
-        : { maxTranslateX, runwayHeight }
+        : { viewportWidth, maxTranslateX, runwayHeight }
     );
-  }, [isDesktop, shouldReduceMotion]);
+  }, [isDesktop, shouldReduceMotion, stages.length]);
 
   useEffect(() => {
     const rafId = requestAnimationFrame(measureTrack);
@@ -643,8 +646,8 @@ export default function ExecutionOperation({ stages = [] }) {
         className={`op-h-runway ${isPinnedMode ? 'is-pinned' : ''}`}
         style={isPinnedMode && metrics.runwayHeight ? { height: `${metrics.runwayHeight}px` } : undefined}
       >
-        <div className="op-h-sticky">
-          {/* Unobtrusive 4-Stage Progress Rail */}
+        <div ref={stickyRootRef} className="op-h-sticky">
+          {/* Unobtrusive 4-Stage Intelligence Terminal Navigation Bar */}
           <div className="op-rail-bar">
             <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -665,6 +668,7 @@ export default function ExecutionOperation({ stages = [] }) {
                       >
                         <span className="op-rail-step-num">{st.num}</span>
                         <span className="hidden sm:inline">{st.title}</span>
+                        <span className="op-rail-step-indicator" aria-hidden="true" />
                       </button>
                     );
                   })}
@@ -676,7 +680,7 @@ export default function ExecutionOperation({ stages = [] }) {
                     onClick={() => jumpToStage(activeStage - 1)}
                     disabled={activeStage === 0}
                     aria-label="Previous engineering stage"
-                    className="p-1.5 border border-[#282C34] bg-[#0e1117]/80 text-[#cbd5e1] disabled:opacity-35 hover:border-[#C41E37] transition-colors cursor-pointer disabled:cursor-default"
+                    className="op-rail-nav-btn"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
@@ -688,7 +692,7 @@ export default function ExecutionOperation({ stages = [] }) {
                     onClick={() => jumpToStage(activeStage + 1)}
                     disabled={activeStage === stages.length - 1}
                     aria-label="Next engineering stage"
-                    className="p-1.5 border border-[#282C34] bg-[#0e1117]/80 text-[#cbd5e1] disabled:opacity-35 hover:border-[#C41E37] transition-colors cursor-pointer disabled:cursor-default"
+                    className="op-rail-nav-btn"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -712,8 +716,24 @@ export default function ExecutionOperation({ stages = [] }) {
           <div
             ref={viewportRef}
             className={`op-h-viewport ${!isPinnedMode ? 'is-native-scroll' : ''}`}
+            style={
+              isPinnedMode && metrics.viewportWidth > 0
+                ? { '--op-viewport-w': `${metrics.viewportWidth}px` }
+                : undefined
+            }
           >
             <div className="op-h-bus" aria-hidden="true" />
+
+            {/* Continuous 3-tier dust particle & cursor parallax simulation spanning all 4 chambers */}
+            <AtmosphereLayer
+              stickyRootRef={stickyRootRef}
+              viewportRef={viewportRef}
+              scrollProgress={scrollYProgress}
+              schedule={schedule}
+              activeStage={activeStage}
+              isPinnedMode={isPinnedMode}
+              reducedMotion={Boolean(shouldReduceMotion)}
+            />
 
             {/* Narrow crimson architectural transition sweep active only during Stage B shifts */}
             {isPinnedMode &&
@@ -728,7 +748,14 @@ export default function ExecutionOperation({ stages = [] }) {
             <motion.div
               ref={trackRef}
               className="op-h-track"
-              style={isPinnedMode ? { x } : undefined}
+              style={
+                isPinnedMode
+                  ? {
+                      x,
+                      width: metrics.viewportWidth > 0 ? `${metrics.viewportWidth * stages.length}px` : undefined,
+                    }
+                  : undefined
+              }
             >
               {stages.map((stage, idx) => {
                 const isActive = activeStage === idx;
@@ -794,9 +821,8 @@ export default function ExecutionOperation({ stages = [] }) {
                             <CinematicChapterTitle
                               num="01"
                               chamberTag="CHAMBER 01"
-                              subtitleTag="FAILURE ISOLATION"
+                              subtitleTag="INVESTIGATION"
                               lines={['IDENTIFY THE', 'PROBLEM']}
-                              accentWord="PROBLEM"
                               entryProgress={entryProgress}
                               entryStart={entryStart}
                               entryEnd={entryEnd}
@@ -819,7 +845,9 @@ export default function ExecutionOperation({ stages = [] }) {
                               animate={isPinnedMode}
                               reducedMotion={Boolean(shouldReduceMotion)}
                               startFraction={0.35}
-                              endFraction={0.70}
+                              endFraction={0.72}
+                              exitStartFraction={0.08}
+                              exitEndFraction={0.76}
                             >
                               <EditorialStatement quote={narrative.quote} body={narrative.body} />
                             </HorizontalTextReveal>
@@ -872,9 +900,8 @@ export default function ExecutionOperation({ stages = [] }) {
                                 <CinematicChapterTitle
                                   num="02"
                                   chamberTag="CHAMBER 02"
-                                  subtitleTag="SYSTEM ARCHITECTURE"
+                                  subtitleTag="ARCHITECTURE"
                                   lines={['DESIGN THE', 'ARCHITECTURE']}
-                                  accentWord="ARCHITECTURE"
                                   entryProgress={entryProgress}
                                   entryStart={entryStart}
                                   entryEnd={entryEnd}
@@ -897,7 +924,9 @@ export default function ExecutionOperation({ stages = [] }) {
                                   animate={isPinnedMode}
                                   reducedMotion={Boolean(shouldReduceMotion)}
                                   startFraction={0.35}
-                                  endFraction={0.70}
+                                  endFraction={0.72}
+                                  exitStartFraction={0.08}
+                                  exitEndFraction={0.76}
                                 >
                                   <EditorialStatement quote={narrative.quote} body={narrative.body} />
                                 </HorizontalTextReveal>
@@ -1081,9 +1110,8 @@ export default function ExecutionOperation({ stages = [] }) {
                                 <CinematicChapterTitle
                                   num="03"
                                   chamberTag="CHAMBER 03"
-                                  subtitleTag="RUNTIME CONSTRUCTION"
+                                  subtitleTag="ENGINEERING"
                                   lines={['BUILD THE', 'SYSTEM']}
-                                  accentWord="SYSTEM"
                                   sizeVariant="compact"
                                   entryProgress={entryProgress}
                                   entryStart={entryStart}
@@ -1107,7 +1135,9 @@ export default function ExecutionOperation({ stages = [] }) {
                                   animate={isPinnedMode}
                                   reducedMotion={Boolean(shouldReduceMotion)}
                                   startFraction={0.35}
-                                  endFraction={0.70}
+                                  endFraction={0.72}
+                                  exitStartFraction={0.08}
+                                  exitEndFraction={0.76}
                                 >
                                   <EditorialStatement quote={narrative.quote} body={narrative.body} />
                                 </HorizontalTextReveal>
@@ -1232,9 +1262,8 @@ export default function ExecutionOperation({ stages = [] }) {
                             <CinematicChapterTitle
                               num="04"
                               chamberTag="CHAMBER 04"
-                              subtitleTag="EXECUTION AUDIT"
+                              subtitleTag="VERIFICATION"
                               lines={['VALIDATE THE', 'RESULT']}
-                              accentWord="RESULT"
                               sizeVariant="compact"
                               entryProgress={entryProgress}
                               entryStart={entryStart}

@@ -7,10 +7,6 @@
 /* --------------------------------------------------------------------------
    1. CHAPTER 03 EDITORIAL TWO-COLUMN LAYOUT (58% MACHINE / 42% NARRATIVE)
    -------------------------------------------------------------------------- */
-.op-h-scene[data-stage-index="2"] > div {
-  max-width: 1400px;
-}
-
 .op-ch3-layout {
   display: flex;
   flex-direction: column;

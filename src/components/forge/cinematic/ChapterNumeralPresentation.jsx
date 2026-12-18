@@ -15,8 +15,8 @@ const NUMERAL_ASSETS = {
 
 /**
  * Integrated solid forged-titanium numeral lockup element.
- * Scroll-scrubbed horizontal entry (10% - 40% of chamber span),
- * masked metallic light sweep, and reversible horizontal exit.
+ * Enters from the right (x: 68 -> 0) and recedes last on exit (x: 0 -> -58)
+ * with a scroll-scrubbed masked metallic light sheen.
  */
 export default function ChapterNumeralPresentation({
   num = '01',
@@ -33,30 +33,33 @@ export default function ChapterNumeralPresentation({
 }) {
   const asset = NUMERAL_ASSETS[num] || NUMERAL_ASSETS['01'];
   const span = Math.max(0.01, entryEnd - entryStart);
-  const tStart = entryStart + span * 0.08;
-  const tMid = entryStart + span * 0.24;
-  const tEnd = entryStart + span * 0.42;
+  const tStart = entryStart + span * 0.06;
+  const tMid = entryStart + span * 0.22;
+  const tEnd = entryStart + span * 0.40;
 
   const enterOpacity = useTransform(entryProgress, ...clampScrollRange([tStart, tEnd], [0.06, 1]));
-  const enterX = useTransform(entryProgress, ...clampScrollRange([tStart, tEnd], [34, 0]));
-  const enterScale = useTransform(entryProgress, ...clampScrollRange([tStart, tEnd], [0.94, 1]));
+  const enterX = useTransform(entryProgress, ...clampScrollRange([tStart, tEnd], [68, 0]));
+  const enterScale = useTransform(entryProgress, ...clampScrollRange([tStart, tEnd], [0.96, 1]));
+
+  const exitSpan = Math.max(0.01, exitEnd - exitStart);
+  const numExitStart = hasExit ? exitStart + exitSpan * 0.16 : 0.998;
+  const numExitEnd = hasExit ? exitEnd : 0.999;
 
   const exitOpacity = useTransform(
     exitProgress,
     ...clampScrollRange(
-      hasExit ? [exitStart, exitEnd] : [0.998, 0.999],
-      hasExit ? [1, 0.14] : [1, 1]
+      hasExit ? [numExitStart, numExitEnd] : [0.998, 0.999],
+      hasExit ? [1, 0.08] : [1, 1]
     )
   );
   const exitX = useTransform(
     exitProgress,
     ...clampScrollRange(
-      hasExit ? [exitStart, exitEnd] : [0.998, 0.999],
-      hasExit ? [0, -48] : [0, 0]
+      hasExit ? [numExitStart, numExitEnd] : [0.998, 0.999],
+      hasExit ? [0, -58] : [0, 0]
     )
   );
 
-  // Masked diagonal metallic reflection sweep (purely numeric output -> % string)
   const sweepPosNum = useTransform(
     entryProgress,
     ...clampScrollRange([tMid, entryStart + span * 0.82], [-80, 145])
@@ -66,7 +69,7 @@ export default function ChapterNumeralPresentation({
     entryProgress,
     ...clampScrollRange(
       [tMid, tEnd, entryStart + span * 0.72, entryEnd],
-      [0, 0.46, 0.34, 0.1]
+      [0, 0.48, 0.34, 0.08]
     )
   );
 

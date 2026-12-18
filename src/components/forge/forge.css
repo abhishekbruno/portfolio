@@ -1092,10 +1092,10 @@
     position: sticky;
     top: 0;
     height: 100vh;
-    min-height: 640px;
+    min-height: 620px;
     overflow: hidden;
-    padding-top: 4.75rem;
-    padding-bottom: 1.5rem;
+    padding-top: 4.3rem;
+    padding-bottom: 0;
   }
 }
 
@@ -1156,12 +1156,13 @@
   font-weight: 600;
 }
 
-/* Viewport & Track */
+/* Viewport & Track — Full-height stretch with zero black borders */
 .op-h-viewport {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
   overflow: hidden;
 }
@@ -1171,8 +1172,10 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
+  height: 100%;
   will-change: transform;
   padding: 0;
+  margin: 0;
 }
 
 /* Native Swipeable Scroll-Snap Mode for Tablet, Mobile & Reduced Motion */
@@ -1187,8 +1190,19 @@
 
 .op-h-viewport.is-native-scroll .op-h-track {
   will-change: auto;
-  padding: 1.5rem 1.25rem;
-  gap: 1.5rem;
+  flex: 0 0 100%;
+  width: 100%;
+  height: auto;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+}
+
+.op-h-viewport.is-native-scroll .op-h-scene {
+  align-self: stretch;
+  min-width: 100%;
+  max-width: 100%;
+  height: auto;
 }
 
 /* Continuous Horizontal Datum Bus behind scenes */
@@ -1198,34 +1212,38 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(120, 136, 152, 0.18) 8%, rgba(196, 30, 55, 0.28) 50%, rgba(120, 136, 152, 0.18) 92%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(120, 136, 152, 0.14) 8%, rgba(196, 30, 55, 0.22) 50%, rgba(120, 136, 152, 0.14) 92%, transparent 100%);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Individual Horizontal Scene Panel — Full 100vw per chapter on desktop */
+/* Individual Horizontal Scene Panel — Exact Measured Viewport Width & 100% Height */
 .op-h-scene {
   position: relative;
   z-index: 1;
-  flex: 0 0 auto;
-  width: 88vw;
-  max-width: 720px;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100svh - 110px);
   display: flex;
   align-items: center;
-  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
-  border-right: 1px solid rgba(120, 136, 152, 0.16);
-  background: linear-gradient(135deg, rgba(16, 19, 26, 0.62) 0%, rgba(8, 10, 14, 0.35) 100%);
-  box-shadow: inset 0 1px 0 rgba(217, 222, 229, 0.06);
+  justify-content: center;
+  padding: 0;
+  border-right: none;
+  background: #08080a;
+  box-shadow: none;
+  overflow: hidden;
   scroll-snap-align: start;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
 @media (min-width: 1024px) {
   .op-h-scene {
-    width: 100%;
-    flex: 0 0 100%;
+    width: var(--op-viewport-w, 100vw);
+    flex: 0 0 var(--op-viewport-w, 100vw);
+    height: 100%;
+    min-height: 0;
     max-width: none;
-    padding: 1.25rem clamp(2.5rem, 5vw, 5rem);
+    padding: 0;
   }
 }
 
@@ -1234,10 +1252,8 @@
 }
 
 .op-h-scene.is-active {
-  background: linear-gradient(135deg, rgba(20, 24, 34, 0.78) 0%, rgba(9, 11, 16, 0.48) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(217, 222, 229, 0.12),
-    inset 0 -1px 0 rgba(196, 30, 55, 0.28);
+  background: #08080a;
+  box-shadow: none;
 }
 
 /* Oversized Engraved Brushed-Titanium Phase Numerals (160–220px desktop) */
@@ -2172,13 +2188,10 @@
 .art-assembly-part { will-change: transform; }
 .art-verification .art-selector { font-size: .67rem; }
 
-/* More breathable chapter compositions with the physical object as the focus. */
+/* Artifact framing overrides; room backdrop always spans 100% of scene width. */
 @media (min-width: 1024px) {
-  .op-h-scene { padding-inline: clamp(3rem, 5vw, 5.75rem); }
-  .op-h-scene[data-stage-index="0"] > div { max-width: 1390px; }
-  .op-h-scene[data-stage-index="3"] > div { max-width: 1420px; }
   .op-h-scene[data-stage-index="0"] .artifact-investigation { margin-left: auto; }
-  .op-h-scene[data-stage-index="3"] .art-object-inscription { display: none; } /* Same readout appears in accessible chapter-side panel */
+  .op-h-scene[data-stage-index="3"] .art-object-inscription { display: none; }
   .op-h-scene[data-stage-index="3"] .artifact-verification .artifact-svg { max-height: min(39vh, 345px); }
 }
 @media (max-width: 1023px) {
@@ -2221,14 +2234,14 @@
   background: radial-gradient(ellipse 75% 70% at 50% 50%, #111216 0%, #08080a 74%, #050507 100%);
 }
 
-/* Shared architectural threshold & narrow crimson practical seam light (Stage B) */
+/* Shared architectural threshold seam anchored cleanly at chamber boundary */
 .op-chamber-seam {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -18px;
-  width: 36px;
-  z-index: 3;
+  left: 0;
+  width: 12px;
+  z-index: 6;
   pointer-events: none;
 }
 

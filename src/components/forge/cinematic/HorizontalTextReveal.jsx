@@ -3,8 +3,9 @@ import { motion, useTransform } from 'framer-motion';
 import { clampScrollRange } from '../scrollRange';
 
 /**
- * Scroll-scrubbed horizontal reveal & exit wrapper for editorial statements,
- * narrative prose, interactive controls, and project spec plaques.
+ * Scroll-scrubbed local horizontal reveal & ordered exit wrapper.
+ * Supports staggered exitOffset/exitWindow so interactive controls recede first,
+ * followed by body copy, statements, and chapter headings.
  */
 export function HorizontalTextReveal({
   children,
@@ -18,10 +19,12 @@ export function HorizontalTextReveal({
   hasExit = false,
   animate = true,
   reducedMotion = false,
-  startFraction = 0.35,
-  endFraction = 0.70,
-  enterOffset = 28,
-  exitOffset = -38,
+  startFraction = 0.42,
+  endFraction = 0.78,
+  exitStartFraction = 0.0,
+  exitEndFraction = 0.65,
+  enterOffset = 30,
+  exitOffset = -32,
 }) {
   const span = Math.max(0.01, entryEnd - entryStart);
   const wStart = entryStart + span * startFraction;
@@ -30,16 +33,17 @@ export function HorizontalTextReveal({
   const inOpacity = useTransform(entryProgress, ...clampScrollRange([wStart, wEnd], [0, 1]));
   const inX = useTransform(entryProgress, ...clampScrollRange([wStart, wEnd], [enterOffset, 0]));
 
+  const outSpan = Math.max(0.01, exitEnd - exitStart);
+  const eStart = hasExit ? exitStart + outSpan * exitStartFraction : 0.998;
+  const eEnd = hasExit ? exitStart + outSpan * exitEndFraction : 0.999;
+
   const outOpacity = useTransform(
     exitProgress,
-    ...clampScrollRange(hasExit ? [exitStart, exitEnd] : [0.998, 0.999], hasExit ? [1, 0] : [1, 1])
+    ...clampScrollRange(hasExit ? [eStart, eEnd] : [0.998, 0.999], hasExit ? [1, 0] : [1, 1])
   );
   const outX = useTransform(
     exitProgress,
-    ...clampScrollRange(
-      hasExit ? [exitStart, exitEnd] : [0.998, 0.999],
-      hasExit ? [0, exitOffset] : [0, 0]
-    )
+    ...clampScrollRange(hasExit ? [eStart, eEnd] : [0.998, 0.999], hasExit ? [0, exitOffset] : [0, 0])
   );
 
   const opacity = useTransform([inOpacity, outOpacity], ([i, o]) => i * o);
@@ -58,7 +62,6 @@ export function HorizontalTextReveal({
 
 /**
  * Unboxed Continental editorial quotation & body narrative block.
- * Replaces rectangular dashboard boxes with restrained rule accents and crisp typography.
  */
 export function EditorialStatement({
   quote,

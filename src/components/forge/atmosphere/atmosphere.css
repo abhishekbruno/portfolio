@@ -1,0 +1,390 @@
+/* ============================================================================
+   THE CONTINENTAL — CINEMATIC ATMOSPHERE & OPTICAL DEPTH SYSTEM
+   7-Layer Spatial Depth, Elliptical Peripheral Lens Blur, Volumetric Scattering,
+   Cursor-Responsive Parallax, & Intelligence-Terminal Navigation Redesign
+   ============================================================================ */
+
+/* ── Layer 01: Distant Architectural Plane (Soft Focus + Slowest Parallax) ── */
+.cc-room-rear-parallax {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(var(--atmo-px-far, 0px), var(--atmo-py-far, 0px), 0);
+  will-change: transform;
+}
+
+.cc-room-rear-parallax .cc-room-img {
+  filter: contrast(1.02) brightness(0.98);
+}
+
+/* ── Layer 02: Environmental Peripheral Lens Blur (Center ~70% Crystal Clear) ── */
+.cc-room-dof-perimeter {
+  position: absolute;
+  inset: 0 -8%;
+  width: 116%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate3d(var(--atmo-px-env, 0px), var(--atmo-py-env, 0px), 0);
+  will-change: transform;
+  /* Gradual elliptical optical roll-off: 0% center clean -> 100% softly defocused at edges & corners */
+  -webkit-mask-image: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    transparent 44%,
+    rgba(0, 0, 0, 0.35) 64%,
+    rgba(0, 0, 0, 0.85) 84%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    transparent 44%,
+    rgba(0, 0, 0, 0.35) 64%,
+    rgba(0, 0, 0, 0.85) 84%,
+    #000 100%
+  );
+}
+
+.cc-room-dof-perimeter .cc-room-img {
+  filter: blur(calc(var(--room-edge-blur, 5px) + var(--atmo-transition-blur, 0px)))
+    brightness(0.84)
+    saturate(0.92);
+}
+
+/* ── Layer 02B: Optical Corner Falloff & Lens Vignette ────────────────────── */
+.cc-room-optical-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 78% 76% at 50% 50%,
+    transparent 52%,
+    rgba(6, 6, 8, 0.28) 76%,
+    rgba(4, 4, 6, 0.62) 100%
+  );
+}
+
+/* ── Layer 03: Volumetric Light Shafts & Subtle Environmental Haze ─────────── */
+.cc-room-volumetric {
+  position: absolute;
+  inset: 0 -4%;
+  width: 108%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate3d(var(--atmo-px-mid, 0px), var(--atmo-py-mid, 0px), 0);
+  will-change: transform;
+  mix-blend-mode: screen;
+}
+
+.cc-room-shaft {
+  position: absolute;
+  inset: -12% 0;
+  pointer-events: none;
+}
+
+.cc-room-shaft--archive {
+  background:
+    conic-gradient(
+      from 146deg at 76% 4%,
+      transparent 0deg,
+      rgba(232, 188, 128, 0.085) 14deg,
+      rgba(218, 166, 102, 0.045) 26deg,
+      transparent 40deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 36% 46% at 22% 52%, rgba(193, 22, 38, 0.055) 0%, transparent 72%);
+}
+
+.cc-room-shaft--study {
+  background:
+    conic-gradient(
+      from 150deg at 80% 6%,
+      transparent 0deg,
+      rgba(208, 220, 238, 0.08) 14deg,
+      rgba(196, 182, 156, 0.045) 28deg,
+      transparent 42deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 34% 42% at 62% 56%, rgba(214, 182, 134, 0.055) 0%, transparent 72%);
+}
+
+.cc-room-shaft--workshop {
+  background:
+    conic-gradient(
+      from 164deg at 28% 2%,
+      transparent 0deg,
+      rgba(228, 186, 130, 0.095) 15deg,
+      rgba(193, 28, 42, 0.04) 26deg,
+      transparent 42deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 32% 38% at 32% 56%, rgba(193, 20, 34, 0.065) 0%, transparent 70%);
+}
+
+.cc-room-shaft--lab {
+  background:
+    conic-gradient(
+      from 148deg at 74% 4%,
+      transparent 0deg,
+      rgba(226, 232, 240, 0.075) 13deg,
+      rgba(181, 155, 125, 0.035) 24deg,
+      transparent 38deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 28% 36% at 72% 48%, rgba(193, 18, 31, 0.05) 0%, transparent 70%);
+}
+
+.cc-room-haze-veil {
+  position: absolute;
+  inset: 0;
+  background-image: url('/atmosphere/volumetric-haze.webp');
+  background-size: 720px 720px;
+  background-repeat: repeat;
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 65% 48%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(ellipse 68% 68% at 65% 48%, #000 0%, transparent 76%);
+  animation: atmoHazeDrift 32s ease-in-out infinite alternate;
+}
+
+.op-h-scene[data-stage-index="2"] .cc-room-haze-veil {
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 32% 50%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(ellipse 68% 68% at 32% 50%, #000 0%, transparent 76%);
+}
+
+@keyframes atmoHazeDrift {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 18% -12%;
+  }
+}
+
+.op-h-scene:not(.is-active) .cc-room-haze-veil,
+.op-chapter-paused .cc-room-haze-veil {
+  animation-play-state: paused !important;
+}
+
+/* ── Layer 04 & 06: Persistent Shared Atmospheric Dust Canvas ────────────── */
+.atmo-dust-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atmo-dust-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ── Layer 05: Primary Chamber Exhibit Parallax (8–16 px) ──────────────────── */
+.atmo-asset-parallax {
+  transform: translate3d(var(--atmo-px-asset, 0px), var(--atmo-py-asset, 0px), 0);
+  will-change: transform;
+}
+
+/* ── Layer 07: Intelligence-Terminal Navigation Bar (Smoked Gunmetal Bezel) ── */
+.op-h-sticky .op-rail-bar {
+  position: relative;
+  z-index: 30;
+  padding: 0.72rem 0 0.62rem;
+  border-top: 1px solid rgba(181, 155, 125, 0.22);
+  border-bottom: 1px solid rgba(181, 155, 125, 0.16);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 14, 18, 0.86) 0%,
+    rgba(8, 9, 12, 0.78) 100%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  backdrop-filter: blur(12px) saturate(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.52);
+}
+
+.op-h-sticky .op-rail-step {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.54rem;
+  padding: 0.44rem 0.82rem;
+  border: 1px solid rgba(56, 60, 70, 0.72);
+  border-top-color: rgba(181, 155, 125, 0.24);
+  background: linear-gradient(180deg, rgba(22, 24, 30, 0.84) 0%, rgba(12, 13, 17, 0.92) 100%);
+  color: #8f96a3;
+  font-family: var(--font-forge-mono), monospace;
+  font-size: 0.73rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 2px 8px rgba(0, 0, 0, 0.38);
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease,
+    color 0.24s ease,
+    background 0.24s ease,
+    box-shadow 0.24s ease;
+  white-space: nowrap;
+}
+
+.op-h-sticky .op-rail-step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 28%, rgba(232, 227, 218, 0.07) 50%, transparent 72%);
+  opacity: 0;
+  transform: translateX(-20%);
+  transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.op-h-sticky .op-rail-step-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 4%, #a9142c 28%, #df2238 50%, #a9142c 72%, transparent 96%);
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.op-h-sticky .op-rail-step:hover,
+.op-h-sticky .op-rail-step:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(181, 155, 125, 0.56);
+  color: #e8e3da;
+  background: linear-gradient(180deg, rgba(30, 32, 40, 0.92) 0%, rgba(16, 17, 22, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 227, 218, 0.11),
+    0 5px 14px rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+
+.op-h-sticky .op-rail-step:hover::after,
+.op-h-sticky .op-rail-step:focus-visible::after {
+  opacity: 1;
+  transform: translateX(18%);
+}
+
+.op-h-sticky .op-rail-step:hover .op-rail-step-indicator,
+.op-h-sticky .op-rail-step:focus-visible .op-rail-step-indicator {
+  opacity: 0.65;
+  transform: scaleX(0.75);
+}
+
+.op-h-sticky .op-rail-step.is-active {
+  border-color: rgba(193, 18, 31, 0.72);
+  border-top-color: rgba(196, 162, 114, 0.42);
+  color: #f4efe8;
+  background:
+    radial-gradient(ellipse 85% 95% at 50% 100%, rgba(169, 20, 44, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(28, 22, 26, 0.94) 0%, rgba(14, 12, 16, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 227, 218, 0.12),
+    inset 0 -8px 18px rgba(169, 20, 44, 0.14),
+    0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.op-h-sticky .op-rail-step.is-active .op-rail-step-indicator {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.op-h-sticky .op-rail-step-num {
+  color: #c1121f;
+  font-weight: 600;
+}
+
+.op-h-sticky .op-rail-nav-btn {
+  padding: 0.36rem;
+  border: 1px solid rgba(64, 68, 78, 0.8);
+  background: linear-gradient(180deg, rgba(22, 24, 30, 0.88) 0%, rgba(12, 13, 17, 0.94) 100%);
+  color: #cbd5e1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+
+.op-h-sticky .op-rail-nav-btn:hover:not(:disabled),
+.op-h-sticky .op-rail-nav-btn:focus-visible:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #c1121f;
+  color: #f4efe8;
+  outline: none;
+}
+
+.op-h-sticky .op-rail-nav-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.op-h-sticky .op-rail-track {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: rgba(181, 155, 125, 0.14);
+  overflow: hidden;
+  margin-top: 0.62rem;
+}
+
+.op-h-sticky .op-rail-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #5c0a16 0%, #a9142c 62%, #df2238 94%, #f4efe8 100%);
+  box-shadow: 0 0 8px rgba(193, 18, 31, 0.36);
+}
+
+/* Never apply optical blur or parallax transforms onto Layer 07 typography & controls */
+.cc-stage-shell,
+.cc-heading-display,
+.cc-editorial-quote,
+.op-rail-bar {
+  filter: none;
+}
+
+/* Mobile & Tablet Adaptation */
+@media (max-width: 767px) {
+  .cc-room-dof-perimeter .cc-room-img {
+    filter: blur(3px) brightness(0.86);
+  }
+
+  .cc-room-haze-veil {
+    opacity: 0.09;
+  }
+}
+
+/* Complete Reduced-Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  .cc-room-rear-parallax,
+  .cc-room-dof-perimeter,
+  .cc-room-volumetric,
+  .atmo-asset-parallax {
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .cc-room-haze-veil {
+    animation: none !important;
+  }
+
+  .op-rail-step,
+  .op-rail-step::after,
+  .op-rail-step-indicator,
+  .op-rail-nav-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}

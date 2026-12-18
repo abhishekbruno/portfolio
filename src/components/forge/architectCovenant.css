@@ -7,10 +7,6 @@
 /* --------------------------------------------------------------------------
    1. THREE-REGION EDITORIAL COMPOSITION (LEFT MANIFESTO / RIGHT FOLIO / ARCHIVAL INSTRUMENT)
    -------------------------------------------------------------------------- */
-.op-h-scene[data-stage-index="1"] > div {
-  max-width: 1380px;
-}
-
 .op-ch2-layout {
   display: flex;
   flex-direction: column;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import { clampScrollRange } from './scrollRange';
+import { CHAMBER_ATMOSPHERE } from './atmosphere/atmosphereConfig';
 
 const CHAMBER_ENVIRONMENTS = [
   {
@@ -10,6 +11,7 @@ const CHAMBER_ENVIRONMENTS = [
     mobile: '/environments/continental/chamber-01-archive/background-mobile.webp',
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--archive',
+    shaftClass: 'cc-room-shaft--archive',
   },
   {
     tag: '02',
@@ -18,6 +20,7 @@ const CHAMBER_ENVIRONMENTS = [
     mobile: '/environments/continental/chamber-02-architecture/background-mobile.webp',
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--study',
+    shaftClass: 'cc-room-shaft--study',
   },
   {
     tag: '03',
@@ -26,6 +29,7 @@ const CHAMBER_ENVIRONMENTS = [
     mobile: '/environments/continental/chamber-03-workshop/background-mobile.webp',
     scrimClass: 'cc-room-readability-scrim--right',
     spotClass: 'cc-room-spot--workshop',
+    shaftClass: 'cc-room-shaft--workshop',
   },
   {
     tag: '04',
@@ -34,13 +38,14 @@ const CHAMBER_ENVIRONMENTS = [
     mobile: '/environments/continental/chamber-04-verification/background-mobile.webp',
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--lab',
+    shaftClass: 'cc-room-shaft--lab',
   },
 ];
 
 /**
- * Photorealistic Continental room backdrop per horizontal chamber.
- * Honest single-camera horizontal pan, localized text readability gradient,
- * calibrated artifact lighting harmony, and next-chamber preloading.
+ * Full-bleed photorealistic Continental chamber backdrop with 3 environmental
+ * depth layers: distant architecture, elliptically masked peripheral DoF blur,
+ * and volumetric light scattering shafts. Zero blur ever touches typography/UI.
  */
 export default function ChamberEnvironment({
   index,
@@ -51,9 +56,9 @@ export default function ChamberEnvironment({
   reducedMotion,
 }) {
   const env = CHAMBER_ENVIRONMENTS[index] || CHAMBER_ENVIRONMENTS[0];
+  const atmoCfg = CHAMBER_ATMOSPHERE[index] || CHAMBER_ATMOSPHERE[0];
   const [imgFailed, setImgFailed] = useState(false);
 
-  // Sensible preloading of the next room as soon as the visitor enters the current chamber
   useEffect(() => {
     if (!isActive || typeof window === 'undefined') return;
     const next = CHAMBER_ENVIRONMENTS[index + 1];
@@ -65,36 +70,19 @@ export default function ChamberEnvironment({
 
   const center = timing?.center ?? index / 3;
   const inStart = timing?.inBand ? timing.inBand[0] : center - 0.24;
-  const settleAt = timing?.settleAt ?? center;
-  const outStart = timing?.disengageStart ?? center;
   const outEnd = timing?.outBand ? timing.outBand[1] : center + 0.24;
 
-  const [farIn, farOut] = clampScrollRange([inStart, center, outEnd], [40, 0, -40]);
-  const [fgIn, fgOut] = clampScrollRange([inStart, center, outEnd], [-18, 0, 18]);
-
-  const lightStops =
-    index === 0
-      ? [outStart, outEnd]
-      : index === 3
-        ? [inStart, settleAt]
-        : [inStart, settleAt, outStart, outEnd];
-  const lightValues =
-    index === 0
-      ? [1, 0.34]
-      : index === 3
-        ? [0.34, 1]
-        : [0.34, 1, 1, 0.34];
-
-  const [lightIn, lightOut] = clampScrollRange(lightStops, lightValues);
+  // Gentle horizontal parallax strictly smaller than .cc-room-rear's 8% side overscan
+  const [farIn, farOut] = clampScrollRange([inStart, center, outEnd], [34, 0, -34]);
+  const [fgIn, fgOut] = clampScrollRange([inStart, center, outEnd], [-16, 0, 16]);
 
   const seamStart = timing?.inBand ? timing.inBand[0] : 0;
   const seamMid = timing?.inBand ? (timing.inBand[0] + timing.inBand[1]) * 0.5 : 0.1;
   const seamEnd = timing?.inBand ? timing.inBand[1] : 0.2;
-  const [seamIn, seamOut] = clampScrollRange([seamStart, seamMid, seamEnd], [0.16, 1, 0.18]);
+  const [seamIn, seamOut] = clampScrollRange([seamStart, seamMid, seamEnd], [0.45, 1, 0.55]);
 
   const farX = useTransform(scrollProgress, farIn, farOut);
   const fgX = useTransform(scrollProgress, fgIn, fgOut);
-  const lightOpacity = useTransform(scrollProgress, lightIn, lightOut);
   const seamOpacity = useTransform(scrollProgress, seamIn, seamOut);
 
   const activeParallax = pinned && !reducedMotion;
@@ -111,33 +99,64 @@ export default function ChamberEnvironment({
         </motion.div>
       )}
 
-      <div className={`op-room op-room--${index + 1}`} aria-hidden="true">
+      <div
+        className={`op-room op-room--${index + 1}`}
+        style={{ '--room-edge-blur': `${atmoCfg.edgeBlurPx}px` }}
+        aria-hidden="true"
+      >
         {!imgFailed && (
-          <motion.div
-            className="cc-room-rear"
-            style={activeParallax ? { x: farX, opacity: lightOpacity } : undefined}
-          >
-            <picture className="cc-room-picture">
-              <source media="(max-width: 639px)" srcSet={env.mobile} />
-              <img
-                src={env.desktop}
-                alt=""
-                className="cc-room-img"
-                loading={index === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                onError={() => setImgFailed(true)}
-              />
-            </picture>
-          </motion.div>
+          <>
+            {/* Layer 01: Distant architectural depth plane */}
+            <motion.div
+              className="cc-room-rear"
+              style={activeParallax ? { x: farX } : undefined}
+            >
+              <div className="cc-room-rear-parallax">
+                <picture className="cc-room-picture">
+                  <source media="(max-width: 639px)" srcSet={env.mobile} />
+                  <img
+                    src={env.desktop}
+                    alt=""
+                    className="cc-room-img"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    onError={() => setImgFailed(true)}
+                  />
+                </picture>
+              </div>
+            </motion.div>
+
+            {/* Layer 02: Gradual elliptical peripheral optical lens blur (center 70% untouched) */}
+            <motion.div
+              className="cc-room-dof-perimeter"
+              style={activeParallax ? { x: farX } : undefined}
+            >
+              <picture className="cc-room-picture">
+                <source media="(max-width: 639px)" srcSet={env.mobile} />
+                <img
+                  src={env.desktop}
+                  alt=""
+                  className="cc-room-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </motion.div>
+          </>
         )}
 
-        {/* Localized readability gradient strictly behind text region, preserving crisp room photography */}
         <div className={`cc-room-readability-scrim ${env.scrimClass}`} />
+        <div className="cc-room-optical-vignette" />
 
-        {/* Matched studio rim/contact illumination harmonization around active artifact */}
+        {/* Layer 03: Volumetric atmospheric shafts & localized chamber haze */}
+        <div className="cc-room-volumetric">
+          <div className={`cc-room-shaft ${env.shaftClass}`} />
+          <div className="cc-room-haze-veil" />
+        </div>
+
         <motion.div
           className="cc-room-fg"
-          style={activeParallax ? { x: fgX, opacity: lightOpacity } : undefined}
+          style={activeParallax ? { x: fgX } : undefined}
         >
           <div className={`cc-room-spot ${env.spotClass}`} />
           <div className="cc-room-vignette" />
