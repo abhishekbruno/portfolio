@@ -4,8 +4,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import ModularEngineLighting from './ModularEngineLighting';
 
-export const DESKTOP_ENGINE_URL = '/models/continental_modular_engine.glb';
-export const MOBILE_ENGINE_URL = '/models/continental_modular_engine_mobile.glb';
+export const DESKTOP_ENGINE_URL = `${import.meta.env.BASE_URL}models/continental_modular_engine.glb`;
+export const MOBILE_ENGINE_URL = `${import.meta.env.BASE_URL}models/continental_modular_engine_mobile.glb`;
 
 // Hero 3/4 isometric presentation angle matching the Continental specification
 const REST_YAW = -0.48;

@@ -7,8 +7,8 @@ const CHAMBER_ENVIRONMENTS = [
   {
     tag: '01',
     name: 'THE INVESTIGATION ARCHIVE',
-    desktop: '/environments/continental/chamber-01-archive/background-desktop.webp',
-    mobile: '/environments/continental/chamber-01-archive/background-mobile.webp',
+    desktop: `${import.meta.env.BASE_URL}environments/continental/chamber-01-archive/background-desktop.webp`,
+    mobile: `${import.meta.env.BASE_URL}environments/continental/chamber-01-archive/background-mobile.webp`,
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--archive',
     shaftClass: 'cc-room-shaft--archive',
@@ -16,8 +16,8 @@ const CHAMBER_ENVIRONMENTS = [
   {
     tag: '02',
     name: "THE PRIVATE ARCHITECT'S STUDY",
-    desktop: '/environments/continental/chamber-02-architecture/background-desktop.webp',
-    mobile: '/environments/continental/chamber-02-architecture/background-mobile.webp',
+    desktop: `${import.meta.env.BASE_URL}environments/continental/chamber-02-architecture/background-desktop.webp`,
+    mobile: `${import.meta.env.BASE_URL}environments/continental/chamber-02-architecture/background-mobile.webp`,
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--study',
     shaftClass: 'cc-room-shaft--study',
@@ -25,8 +25,8 @@ const CHAMBER_ENVIRONMENTS = [
   {
     tag: '03',
     name: 'THE PRECISION WORKSHOP',
-    desktop: '/environments/continental/chamber-03-workshop/background-desktop.webp',
-    mobile: '/environments/continental/chamber-03-workshop/background-mobile.webp',
+    desktop: `${import.meta.env.BASE_URL}environments/continental/chamber-03-workshop/background-desktop.webp`,
+    mobile: `${import.meta.env.BASE_URL}environments/continental/chamber-03-workshop/background-mobile.webp`,
     scrimClass: 'cc-room-readability-scrim--right',
     spotClass: 'cc-room-spot--workshop',
     shaftClass: 'cc-room-shaft--workshop',
@@ -34,8 +34,8 @@ const CHAMBER_ENVIRONMENTS = [
   {
     tag: '04',
     name: 'THE VERIFICATION LABORATORY',
-    desktop: '/environments/continental/chamber-04-verification/background-desktop.webp',
-    mobile: '/environments/continental/chamber-04-verification/background-mobile.webp',
+    desktop: `${import.meta.env.BASE_URL}environments/continental/chamber-04-verification/background-desktop.webp`,
+    mobile: `${import.meta.env.BASE_URL}environments/continental/chamber-04-verification/background-mobile.webp`,
     scrimClass: 'cc-room-readability-scrim--left',
     spotClass: 'cc-room-spot--lab',
     shaftClass: 'cc-room-shaft--lab',

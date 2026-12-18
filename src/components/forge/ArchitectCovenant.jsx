@@ -4,12 +4,12 @@ import { clampScrollRange } from './scrollRange';
 import { COVENANT_STAGES } from './covenantStages';
 import './architectCovenant.css';
 
-const FOLIO_SRC = '/folio/architecture-folio-reference.png';
-const SILHOUETTE_MASK_SRC = '/folio/folio-silhouette-mask.png';
-const DESK_SHADOW_SRC = '/folio/folio-desk-shadow.png';
-const CRIMSON_EDGE_SRC = '/folio/folio-crimson-edge.png';
-const COOL_RIM_SRC = '/folio/folio-cool-rim.png';
-const METAL_SHEEN_SRC = '/folio/folio-brass-wax-sheen.png';
+const FOLIO_SRC = `${import.meta.env.BASE_URL}folio/architecture-folio-reference.png`;
+const SILHOUETTE_MASK_SRC = `${import.meta.env.BASE_URL}folio/folio-silhouette-mask.png`;
+const DESK_SHADOW_SRC = `${import.meta.env.BASE_URL}folio/folio-desk-shadow.png`;
+const CRIMSON_EDGE_SRC = `${import.meta.env.BASE_URL}folio/folio-crimson-edge.png`;
+const COOL_RIM_SRC = `${import.meta.env.BASE_URL}folio/folio-cool-rim.png`;
+const METAL_SHEEN_SRC = `${import.meta.env.BASE_URL}folio/folio-brass-wax-sheen.png`;
 
 const IMG_W = 1024;
 const IMG_H = 512;

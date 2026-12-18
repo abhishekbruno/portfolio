@@ -4,8 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import ExecutionCoreLighting from './ExecutionCoreLighting';
 
-export const DESKTOP_MODEL_URL = '/models/continental_execution_core.glb';
-export const MOBILE_MODEL_URL = '/models/continental_execution_core_mobile.glb';
+export const DESKTOP_MODEL_URL = `${import.meta.env.BASE_URL}models/continental_execution_core.glb`;
+export const MOBILE_MODEL_URL = `${import.meta.env.BASE_URL}models/continental_execution_core_mobile.glb`;
 
 // Isometric 3/4 resting orientation matching the Continental reference image
 const REST_YAW = -Math.PI * 0.25;
