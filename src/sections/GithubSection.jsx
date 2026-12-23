@@ -51,7 +51,7 @@ export default function GithubSection() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          chapter="005"
+          chapter="004"
           category="VERSION CONTROL TELEMETRY"
           title="GITHUB REPOSITORY ARCHIVES"
           subtitle="Real-time public repository telemetry synchronized via the GitHub REST API, backed by verified static cache fallbacks."

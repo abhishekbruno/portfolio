@@ -97,7 +97,7 @@ export default function Contact() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          chapter="007"
+          chapter="006"
           category="SECURE TRANSMISSION"
           title="LET'S BUILD SOMETHING EXTRAORDINARY"
           subtitle="Direct transmission channel for engineering inquiries, protocol collaborations, and systems research."

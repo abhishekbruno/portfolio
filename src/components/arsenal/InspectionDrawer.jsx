@@ -274,7 +274,7 @@ export default function InspectionDrawer({
                     </a>
                   ) : (
                     <a
-                      href="#projects"
+                      href="#github"
                       onClick={handleClose}
                       className="ae-drawer-project-link"
                     >

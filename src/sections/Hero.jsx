@@ -381,8 +381,8 @@ export default function Hero({
             className="flex flex-wrap items-center gap-4 mb-6 w-full sm:w-auto"
           >
             <a
-              href="#projects"
-              onClick={(e) => scrollToSection(e, 'projects')}
+              href="#github"
+              onClick={(e) => scrollToSection(e, 'github')}
               className="btn-noir-primary interactive-target w-full sm:w-auto text-center"
             >
               EXPLORE MY WORK

@@ -201,11 +201,11 @@ export default function ArsenalSection() {
 
           <div className="ae-footer-ctas">
             <a
-              href="#projects"
-              onClick={(e) => handlePortfolioLink(e, 'projects')}
+              href="#github"
+              onClick={(e) => handlePortfolioLink(e, 'github')}
               className="btn-noir-primary interactive-target"
             >
-              <span>EXPLORE MY PROJECTS</span>
+              <span>EXPLORE GITHUB ARCHIVE</span>
               <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
             </a>
 

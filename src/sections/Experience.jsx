@@ -18,7 +18,7 @@ export default function Experience() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          chapter="006"
+          chapter="005"
           category="CHRONOLOGY & RECORD"
           title="ACADEMIC & TECHNICAL MILESTONES"
           subtitle="Chronological record of university engineering coursework, open-source protocol development, and computational biochemistry pipelines."

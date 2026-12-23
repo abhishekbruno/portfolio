@@ -14,12 +14,11 @@ import Hero from './sections/Hero';
 // Deferred Non-Critical Sections (Code-split to ensure 100% main thread availability during 3D transition)
 const About = React.lazy(() => import('./sections/About'));
 const Skills = React.lazy(() => import('./sections/Skills'));
-const Projects = React.lazy(() => import('./sections/Projects'));
 const GithubSection = React.lazy(() => import('./sections/GithubSection'));
 const Experience = React.lazy(() => import('./sections/Experience'));
 const Contact = React.lazy(() => import('./sections/Contact'));
 
-const SECTION_IDS = ['hero', 'about', 'skills', 'projects', 'github', 'experience', 'contact'];
+const SECTION_IDS = ['hero', 'about', 'skills', 'github', 'experience', 'contact'];
 
 function App() {
   const { toggleTheme, isDark } = useTheme();
@@ -107,9 +106,6 @@ function App() {
           </ErrorBoundary>
           <ErrorBoundary fallbackLabel="Skills section could not be displayed.">
             <Skills />
-          </ErrorBoundary>
-          <ErrorBoundary fallbackLabel="Projects section could not be displayed.">
-            <Projects />
           </ErrorBoundary>
           <ErrorBoundary fallbackLabel="GitHub section could not be displayed.">
             <GithubSection />
