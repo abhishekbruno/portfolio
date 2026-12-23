@@ -1,5 +1,5 @@
-export const DUST_ATLAS_URL = '/atmosphere/dust-bokeh-atlas.webp';
-export const HAZE_TEXTURE_URL = '/atmosphere/volumetric-haze.webp';
+export const DUST_ATLAS_URL = `${import.meta.env.BASE_URL}atmosphere/dust-bokeh-atlas.webp`;
+export const HAZE_TEXTURE_URL = `${import.meta.env.BASE_URL}atmosphere/volumetric-haze.webp`;
 
 /**
  * Layer displacement ceilings (px at full cursor excursion):

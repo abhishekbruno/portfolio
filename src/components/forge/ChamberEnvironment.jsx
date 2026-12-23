@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useTransform } from 'framer-motion';
 import { clampScrollRange } from './scrollRange';
-import { CHAMBER_ATMOSPHERE } from './atmosphere/atmosphereConfig';
+import { CHAMBER_ATMOSPHERE, HAZE_TEXTURE_URL } from './atmosphere/atmosphereConfig';
 
 const CHAMBER_ENVIRONMENTS = [
   {
@@ -151,7 +151,7 @@ export default function ChamberEnvironment({
         {/* Layer 03: Volumetric atmospheric shafts & localized chamber haze */}
         <div className="cc-room-volumetric">
           <div className={`cc-room-shaft ${env.shaftClass}`} />
-          <div className="cc-room-haze-veil" />
+          <div className="cc-room-haze-veil" style={{ backgroundImage: `url(${HAZE_TEXTURE_URL})` }} />
         </div>
 
         <motion.div

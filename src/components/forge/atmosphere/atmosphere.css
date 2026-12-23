@@ -138,7 +138,6 @@
 .cc-room-haze-veil {
   position: absolute;
   inset: 0;
-  background-image: url('/atmosphere/volumetric-haze.webp');
   background-size: 720px 720px;
   background-repeat: repeat;
   opacity: 0.14;
